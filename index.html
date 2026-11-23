@@ -558,11 +558,57 @@
                         </div>
 
                         <div>
-                            <label for="expense-amount" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Monto Mensual (COP)</label>
+                            <label for="expense-amount" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Monto (COP)</label>
                             <div class="relative">
                                 <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 font-semibold">$</span>
-                                <input type="number" id="expense-amount" required min="1" placeholder="0" class="w-full pl-8 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                <input type="number" id="expense-amount" required min="1" placeholder="0" oninput="updateFrequencyHint()" class="w-full pl-8 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
                             </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">¿Cómo se repite este egreso?</label>
+                            <input type="hidden" id="expense-frequency" value="monthly">
+                            <div class="grid grid-cols-2 gap-1.5 p-1.5 bg-slate-100 rounded-xl border border-slate-200" role="group" aria-label="Repetición del gasto">
+                                <button type="button" id="freq-btn-once" onclick="setExpenseFrequency('once')" class="py-2 px-2.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-calendar-day"></i>
+                                    <span>Solo este mes</span>
+                                </button>
+                                <button type="button" id="freq-btn-monthly" onclick="setExpenseFrequency('monthly')" class="py-2 px-2.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-calendar-check"></i>
+                                    <span>Todos los meses</span>
+                                </button>
+                                <button type="button" id="freq-btn-bimonthly" onclick="setExpenseFrequency('bimonthly')" class="py-2 px-2.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-arrows-rotate"></i>
+                                    <span>Cada 2 meses</span>
+                                </button>
+                                <button type="button" id="freq-btn-custom" onclick="setExpenseFrequency('custom')" class="py-2 px-2.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-sliders"></i>
+                                    <span>El que yo decida</span>
+                                </button>
+                            </div>
+
+                            <!-- Panel interactivo para "El que yo decida" -->
+                            <div id="custom-recurrence-panel" class="hidden mt-2.5 p-3 bg-purple-50/70 border border-purple-200 rounded-xl space-y-2.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-bold text-purple-900">Repetir cada:</span>
+                                    <div class="flex flex-wrap gap-1">
+                                        <button type="button" onclick="applyCustomIntervalPreset(3)" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-white hover:bg-purple-600 hover:text-white text-purple-700 border border-purple-200 transition cursor-pointer">3 meses</button>
+                                        <button type="button" onclick="applyCustomIntervalPreset(4)" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-white hover:bg-purple-600 hover:text-white text-purple-700 border border-purple-200 transition cursor-pointer">4 meses</button>
+                                        <button type="button" onclick="applyCustomIntervalPreset(6)" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-white hover:bg-purple-600 hover:text-white text-purple-700 border border-purple-200 transition cursor-pointer">6 meses</button>
+                                        <button type="button" onclick="applyCustomIntervalPreset(12)" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-white hover:bg-purple-600 hover:text-white text-purple-700 border border-purple-200 transition cursor-pointer">12 meses</button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <span class="block text-[11px] font-semibold text-purple-800 mb-1.5">O toca los meses exactos en que se repetirá:</span>
+                                    <div id="custom-months-pills-grid" class="flex flex-wrap gap-1.5">
+                                        <!-- Píldoras de meses generadas dinámicamente -->
+                                    </div>
+                                </div>
+                            </div>
+
+                            <p id="expense-frequency-hint" class="text-[11px] text-slate-500 mt-1.5">
+                                <i class="fa-solid fa-circle-info text-emerald-600 mr-1"></i> Gasto fijo: se repite todos los meses en el Consolidado.
+                            </p>
                         </div>
 
                         <div>
@@ -655,7 +701,7 @@
                             <div class="flex flex-wrap items-center gap-2">
                                 <h2 class="text-base font-bold text-slate-900">Configuración Segura del Asesor de IA</h2>
                                 <span id="ai-security-badge" class="text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full">
-                                    Almacenamiento Local Cifrado en Navegador
+                                    Almacenamiento Local Privado
                                 </span>
                             </div>
                             <p class="text-xs text-slate-500 mt-1">
@@ -665,7 +711,7 @@
                     </div>
                     <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3.5 py-2 rounded-xl transition shrink-0">
                         <i class="fa-solid fa-up-right-from-square"></i>
-                        <span>Obtener API Key gratis en Google AI Studio</span>
+                        <span>Obtener API Key gratis (AIza...)</span>
                     </a>
                 </div>
 
@@ -674,7 +720,7 @@
                         <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
                             <i class="fa-solid fa-key text-xs"></i>
                         </span>
-                        <input type="password" id="gemini-api-key-input" autocomplete="off" spellcheck="false" placeholder="Pega aquí tu API Key de Google AI Studio (opcional en Vista Previa, requerida en GitHub Pages)" class="w-full pl-9 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm font-mono text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        <input type="password" id="gemini-api-key-input" autocomplete="off" spellcheck="false" placeholder="Pega aquí tu API Key de Google AI Studio (empieza por AIza...)" class="w-full pl-9 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm font-mono text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
                         <button type="button" onclick="toggleApiKeyVisibility()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-700 cursor-pointer" title="Mostrar u ocultar clave">
                             <i id="ai-key-eye-icon" class="fa-solid fa-eye text-xs"></i>
                         </button>
@@ -761,7 +807,7 @@
     </footer>
 
     <!-- MODAL DE CONFIRMACIÓN PERSONALIZADO (Sin window.confirm / alert) -->
-    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
         <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-6 space-y-4">
             <div class="flex items-center space-x-3">
                 <div class="bg-amber-100 text-amber-600 p-3 rounded-xl">
@@ -784,7 +830,7 @@
     </div>
 
     <!-- MODAL DE INICIO DE SESIÓN Y SINCRONIZACIÓN MULTI-DISPOSITIVO -->
-    <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4 overflow-y-auto">
+    <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4 overflow-y-auto">
         <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-6 space-y-5 my-auto">
             <div class="flex items-start justify-between gap-3">
                 <div class="flex items-center space-x-3">
@@ -820,7 +866,7 @@
             <!-- Formulario Iniciar Sesión / Registrarse con Correo y Contraseña -->
             <div id="auth-forms-container" class="space-y-4">
                 <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-bold">
-                    <button type="button" id="auth-tab-login" onclick="switchAuthMode('login')" class="py-2 rounded-lg bg-white text-slate-900 shadow-xs transition cursor-pointer">
+                    <button type="button" id="auth-tab-login" onclick="switchAuthMode('login')" class="py-2 rounded-lg bg-white text-slate-900 shadow-sm transition cursor-pointer">
                         Iniciar Sesión
                     </button>
                     <button type="button" id="auth-tab-register" onclick="switchAuthMode('register')" class="py-2 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">
@@ -857,11 +903,11 @@
             <!-- Configuración opcional para despliegue externo (GitHub Pages) -->
             <details id="external-firebase-details" class="border-t border-slate-200 pt-3 text-xs">
                 <summary class="font-semibold text-slate-600 hover:text-slate-900 cursor-pointer select-none">
-                    <i class="fa-solid fa-gear mr-1 text-slate-400"></i> Configuración de Nube (Solo si usas GitHub Pages)
+                    <i class="fa-solid fa-gear mr-1 text-slate-400"></i> Configuración de Nube (Proyecto Firebase conectado)
                 </summary>
                 <div class="mt-2.5 space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
                     <p class="text-[11px] text-slate-500">
-                        Si abres esta app desde GitHub Pages, pega aquí el objeto JSON de configuración de tu proyecto gratuito de Firebase para activar el inicio de sesión multi-dispositivo:
+                        Tu proyecto <strong>finanzas-9a6f9</strong> ya viene conectado por defecto. Si deseas cambiarlo, pega aquí tu <code>firebaseConfig</code> o JSON y presiona conectar:
                     </p>
                     <textarea id="custom-firebase-json" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full p-2 bg-white border border-slate-300 rounded-lg text-[11px] font-mono focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
                     <button type="button" onclick="saveCustomFirebaseConfig()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-semibold py-2 px-3 rounded-lg text-xs transition cursor-pointer">
@@ -882,11 +928,21 @@
         // =========================================================
         // CONFIGURACIÓN DE FIREBASE Y AUTENTICACIÓN EN LA NUBE
         // =========================================================
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'finanzas-smart-cop';
         const DEFAULT_MONTH = '2026-11';
         const LOCAL_CACHE_KEY = 'finanzas_smart_cop_cache_v1';
         const FIREBASE_CFG_KEY = 'finanzas_smart_firebase_cfg_v1';
         const GEMINI_KEY_STORAGE = 'finanzas_smart_gemini_key_v1';
+
+        // Configuración del proyecto Firebase para uso directo en GitHub Pages (PC + Celular)
+        const DEFAULT_USER_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyBhITh6dsMTFit96uMryESTqp4k4D9cjv0",
+            authDomain: "finanzas-9a6f9.firebaseapp.com",
+            projectId: "finanzas-9a6f9",
+            storageBucket: "finanzas-9a6f9.firebasestorage.app",
+            messagingSenderId: "885642683581",
+            appId: "1:885642683581:web:ee4d9f2657341bb20cc3d4"
+        };
 
         let firebaseApp = null;
         let auth = null;
@@ -901,12 +957,12 @@
         // ESTADO BASE POR MES Y DATOS COLOMBIA 2026
         // =========================================================
         const BASE_EXPENSES_TEMPLATE = [
-            { id: 'exp-1', name: 'Arriendo Mensual', amount: 650000, category: 'Vivienda', day: '20' },
-            { id: 'exp-2', name: 'Mercado y Alimentación', amount: 300000, category: 'Alimentación', day: '21' },
-            { id: 'exp-3', name: 'Cuota Tarjeta de Crédito', amount: 300000, category: 'Deudas / Tarjetas', day: '22' },
-            { id: 'exp-4', name: 'Plan Celular Móvil', amount: 50000, category: 'Servicios', day: '20' },
-            { id: 'exp-5', name: 'Seguro / Plan Exequial', amount: 58800, category: 'Seguros / Salud', day: '20' },
-            { id: 'exp-6', name: 'Transporte Adicional', amount: 100000, category: 'Transporte', day: '20' }
+            { id: 'exp-1', name: 'Arriendo Mensual', amount: 650000, category: 'Vivienda', day: '20', frequency: 'monthly' },
+            { id: 'exp-2', name: 'Mercado y Alimentación', amount: 300000, category: 'Alimentación', day: '21', frequency: 'monthly' },
+            { id: 'exp-3', name: 'Cuota Tarjeta de Crédito', amount: 300000, category: 'Deudas / Tarjetas', day: '22', frequency: 'monthly' },
+            { id: 'exp-4', name: 'Plan Celular Móvil', amount: 50000, category: 'Servicios', day: '20', frequency: 'monthly' },
+            { id: 'exp-5', name: 'Seguro / Plan Exequial', amount: 58800, category: 'Seguros / Salud', day: '20', frequency: 'monthly' },
+            { id: 'exp-6', name: 'Transporte Adicional', amount: 100000, category: 'Transporte', day: '20', frequency: 'monthly' }
         ];
 
         const CATEGORY_COLORS = {
@@ -936,7 +992,8 @@
                         name: item.name,
                         amount: item.amount,
                         category: item.category,
-                        date: `${monthKey}-${item.day}`
+                        date: `${monthKey}-${item.day}`,
+                        frequency: item.frequency || 'monthly'
                     })),
                 allocation: {
                     savings: 120000,
@@ -954,6 +1011,7 @@
         };
 
         let activeExpenseFilter = 'Todas';
+        let selectedCustomMonths = [];
         let incomeDistChart = null;
         let expensesCatChart = null;
 
@@ -966,28 +1024,38 @@
         }
 
         // =========================================================
-        // FORMATEADORES Y UTILIDADES
+        // UTILIDADES DE FORMATO Y NOTIFICACIONES TOAST
         // =========================================================
-        function formatCOP(value) {
-            const num = Math.round(Number(value) || 0);
+        function formatCOP(amount) {
+            const num = Math.round(Number(amount) || 0);
             return '$' + num.toLocaleString('es-CO');
         }
 
         function formatMonthLabel(monthKey) {
             if (!monthKey || !monthKey.includes('-')) return monthKey || '';
-            const [year, month] = monthKey.split('-');
-            const names = [
+            const [yearStr, monthStr] = monthKey.split('-');
+            const monthsEs = [
                 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
                 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
             ];
-            const idx = parseInt(month, 10) - 1;
-            return `${names[idx] || month} ${year}`;
+            const idx = Math.max(0, Math.min(11, parseInt(monthStr, 10) - 1));
+            return `${monthsEs[idx]} ${yearStr}`;
+        }
+
+        function formatShortMonthLabel(monthKey) {
+            if (!monthKey || !monthKey.includes('-')) return monthKey || '';
+            const [yearStr, monthStr] = monthKey.split('-');
+            const shortEs = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+            const idx = Math.max(0, Math.min(11, parseInt(monthStr, 10) - 1));
+            return `${shortEs[idx]} ${yearStr.slice(2)}`;
         }
 
         function formatDateReadable(dateStr) {
             if (!dateStr || !dateStr.includes('-')) return dateStr || 'Sin fecha';
             const [y, m, d] = dateStr.split('-');
-            return `${d}/${m}/${y}`;
+            const shortMonths = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+            const mIdx = Math.max(0, Math.min(11, parseInt(m, 10) - 1));
+            return `${parseInt(d, 10)} ${shortMonths[mIdx]} ${y}`;
         }
 
         function escapeHTML(str) {
@@ -999,6 +1067,7 @@
                 .replace(/'/g, '&#39;');
         }
 
+        let toastTimer = null;
         function showToast(message, type = 'success') {
             const toast = document.getElementById('toast-notification');
             const icon = document.getElementById('toast-icon');
@@ -1013,105 +1082,166 @@
             toast.classList.remove('hidden');
             toast.classList.add('flex');
 
-            clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => {
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
                 toast.classList.add('hidden');
                 toast.classList.remove('flex');
-            }, 3000);
-        }
-
-        function setSyncIndicator(status) {
-            const dot = document.getElementById('cloud-sync-dot');
-            if (!dot) return;
-            if (status === 'synced') {
-                dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-                dot.title = 'Sincronizado en la nube';
-            } else if (status === 'syncing') {
-                dot.className = 'w-2 h-2 rounded-full bg-sky-300 animate-pulse';
-                dot.title = 'Guardando en la nube...';
-            } else {
-                dot.className = 'w-2 h-2 rounded-full bg-amber-300';
-                dot.title = 'Modo local / Sin cuenta vinculada';
-            }
+            }, 3200);
         }
 
         // =========================================================
-        // GUARDADO Y SINCRONIZACIÓN FIRESTORE + LOCALSTORAGE
+        // AUTENTICACIÓN Y SINCRONIZACIÓN EN LA NUBE (FIREBASE)
         // =========================================================
-        async function saveState(specificMonthKey = null) {
+        function getActiveFirebaseConfig() {
             try {
-                localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(appState));
-            } catch (err) {}
+                const customRaw = localStorage.getItem(FIREBASE_CFG_KEY);
+                if (customRaw) {
+                    const parsed = JSON.parse(customRaw);
+                    if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+                }
+            } catch (e) {}
 
-            if (!currentUser || !db || !fbFirestoreFns) return;
-            const userId = currentUser.uid;
-            const monthToSave = specificMonthKey || appState.currentMonth;
-            const monthData = appState.months[monthToSave];
-            if (!monthData) return;
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                try {
+                    const envCfg = typeof __firebase_config === 'string'
+                        ? JSON.parse(__firebase_config)
+                        : __firebase_config;
+                    if (envCfg && envCfg.apiKey) return envCfg;
+                } catch (e) {}
+            }
+
+            return DEFAULT_USER_FIREBASE_CONFIG;
+        }
+
+        async function initFirebaseAndAuth() {
+            const cfg = getActiveFirebaseConfig();
+            if (!cfg || !cfg.apiKey) {
+                updateAuthUI();
+                return;
+            }
 
             try {
-                setSyncIndicator('syncing');
-                const { doc, setDoc } = fbFirestoreFns;
-                const monthDocRef = doc(db, 'artifacts', appId, 'users', userId, 'finanzas_months', monthToSave);
-                await setDoc(monthDocRef, {
-                    income: monthData.income,
-                    expenses: monthData.expenses,
-                    allocation: monthData.allocation,
-                    updatedAt: Date.now()
-                }, { merge: true });
-                setSyncIndicator('synced');
-            } catch (e) {
-                setSyncIndicator('offline');
+                const [appMod, authMod, fsMod] = await Promise.all([
+                    import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+                    import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+                    import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+                ]);
+
+                fbAuthFns = authMod;
+                fbFirestoreFns = fsMod;
+
+                const existingApps = appMod.getApps();
+                firebaseApp = existingApps.length > 0 ? existingApps[0] : appMod.initializeApp(cfg);
+                auth = authMod.getAuth(firebaseApp);
+                db = fsMod.getFirestore(firebaseApp);
+
+                authMod.onAuthStateChanged(auth, async (user) => {
+                    if (!user && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        try {
+                            await authMod.signInWithCustomToken(auth, __initial_auth_token);
+                            return;
+                        } catch (tokenErr) {}
+                    }
+
+                    currentUser = user || null;
+                    updateAuthUI();
+
+                    if (currentUser && !currentUser.isAnonymous) {
+                        subscribeToCloudMonths(currentUser.uid);
+                    } else if (unsubscribeMonthsSnapshot) {
+                        unsubscribeMonthsSnapshot();
+                        unsubscribeMonthsSnapshot = null;
+                    }
+                });
+            } catch (err) {
+                console.warn('Firebase inicializado en modo respaldo local:', err);
+                updateAuthUI();
             }
         }
 
-        function subscribeToUserMonths(user) {
-            if (!user || !db || !fbFirestoreFns) return;
+        function subscribeToCloudMonths(uid) {
+            if (!db || !fbFirestoreFns || !uid) return;
             if (unsubscribeMonthsSnapshot) {
                 unsubscribeMonthsSnapshot();
-                unsubscribeMonthsSnapshot = null;
             }
 
-            const userId = user.uid;
-            const { collection, onSnapshot } = fbFirestoreFns;
-            const monthsColRef = collection(db, 'artifacts', appId, 'users', userId, 'finanzas_months');
-
-            unsubscribeMonthsSnapshot = onSnapshot(
-                monthsColRef,
+            const monthsCol = fbFirestoreFns.collection(db, 'artifacts', appId, 'users', uid, 'months');
+            unsubscribeMonthsSnapshot = fbFirestoreFns.onSnapshot(
+                monthsCol,
                 (snapshot) => {
                     if (snapshot.empty) {
-                        saveState(appState.currentMonth);
+                        saveState();
                         return;
                     }
+
+                    let updated = false;
                     snapshot.forEach((docSnap) => {
-                        const data = docSnap.data();
-                        if (data && data.income) {
-                            appState.months[docSnap.id] = {
-                                income: data.income,
-                                expenses: Array.isArray(data.expenses) ? data.expenses : [],
-                                allocation: data.allocation || { savings: 120000, leisure: 150000, emergency: 131128 }
-                            };
+                        const mKey = docSnap.id;
+                        const mData = docSnap.data();
+                        if (mData && mData.income && Array.isArray(mData.expenses) && mData.allocation) {
+                            appState.months[mKey] = mData;
+                            updated = true;
                         }
                     });
-                    try {
-                        localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(appState));
-                    } catch (e) {}
-                    setSyncIndicator('synced');
-                    syncInputsFromCurrentMonth();
+
+                    if (updated) {
+                        if (!appState.months[appState.currentMonth]) {
+                            const keys = Object.keys(appState.months).sort();
+                            appState.currentMonth = keys[0] || DEFAULT_MONTH;
+                        }
+                        reconcileAllRecurringExpenses(false);
+                        try {
+                            localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(appState));
+                        } catch (e) {}
+                        syncInputsFromCurrentMonth();
+                    }
                 },
-                () => {
-                    setSyncIndicator('offline');
+                (error) => {
+                    console.warn('Error en sincronización de meses:', error);
                 }
             );
         }
 
-        // =========================================================
-        // MODAL Y FUNCIONES DE AUTENTICACIÓN
-        // =========================================================
+        async function saveState(targetMonthKey = null) {
+            try {
+                localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(appState));
+            } catch (e) {}
+
+            if (!currentUser || currentUser.isAnonymous || !db || !fbFirestoreFns) {
+                return;
+            }
+
+            try {
+                const mKey = targetMonthKey || appState.currentMonth || DEFAULT_MONTH;
+                const monthData = appState.months[mKey];
+                if (!monthData) return;
+                const monthDocRef = fbFirestoreFns.doc(db, 'artifacts', appId, 'users', currentUser.uid, 'months', mKey);
+                await fbFirestoreFns.setDoc(monthDocRef, monthData, { merge: true });
+            } catch (err) {
+                console.warn('No se pudo sincronizar en la nube:', err);
+            }
+        }
+
+        async function deleteMonthFromCloud(monthKey) {
+            if (!currentUser || currentUser.isAnonymous || !db || !fbFirestoreFns || !monthKey) {
+                return;
+            }
+            try {
+                const monthDocRef = fbFirestoreFns.doc(db, 'artifacts', appId, 'users', currentUser.uid, 'months', monthKey);
+                await fbFirestoreFns.deleteDoc(monthDocRef);
+            } catch (err) {
+                console.warn('No se pudo eliminar mes vacío en la nube:', err);
+            }
+        }
+
         function openAuthModal() {
             const modal = document.getElementById('auth-modal');
-            const errBox = document.getElementById('auth-error-msg');
-            if (errBox) errBox.classList.add('hidden');
+            const errEl = document.getElementById('auth-error-msg');
+            if (errEl) {
+                errEl.classList.add('hidden');
+                errEl.textContent = '';
+            }
+            updateAuthUI();
             if (modal) {
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
@@ -1129,235 +1259,87 @@
         function switchAuthMode(mode) {
             authMode = mode === 'register' ? 'register' : 'login';
             const tabLogin = document.getElementById('auth-tab-login');
-            const tabRegister = document.getElementById('auth-tab-register');
+            const tabReg = document.getElementById('auth-tab-register');
             const submitBtn = document.getElementById('auth-submit-btn');
-            const errBox = document.getElementById('auth-error-msg');
+            const errEl = document.getElementById('auth-error-msg');
 
-            if (errBox) errBox.classList.add('hidden');
+            if (errEl) {
+                errEl.classList.add('hidden');
+                errEl.textContent = '';
+            }
 
             if (authMode === 'login') {
-                if (tabLogin) tabLogin.className = 'py-2 rounded-lg bg-white text-slate-900 shadow-xs transition cursor-pointer';
-                if (tabRegister) tabRegister.className = 'py-2 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+                if (tabLogin) tabLogin.className = 'py-2 rounded-lg bg-white text-slate-900 shadow-sm transition cursor-pointer';
+                if (tabReg) tabReg.className = 'py-2 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
                 if (submitBtn) submitBtn.textContent = 'Entrar y Sincronizar Datos';
             } else {
-                if (tabRegister) tabRegister.className = 'py-2 rounded-lg bg-white text-slate-900 shadow-xs transition cursor-pointer';
+                if (tabReg) tabReg.className = 'py-2 rounded-lg bg-white text-slate-900 shadow-sm transition cursor-pointer';
                 if (tabLogin) tabLogin.className = 'py-2 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
                 if (submitBtn) submitBtn.textContent = 'Crear Cuenta y Guardar en Nube';
             }
         }
 
-        function updateAuthUI(user) {
-            const headerLabel = document.getElementById('header-auth-label');
-            const statusBadge = document.getElementById('auth-status-badge');
-            const emailRow = document.getElementById('auth-email-row');
-            const emailText = document.getElementById('auth-current-email');
-            const uidText = document.getElementById('auth-current-uid');
-            const formsContainer = document.getElementById('auth-forms-container');
-            const signedInActions = document.getElementById('auth-signed-in-actions');
-            const banner = document.getElementById('auth-promo-banner');
-            const bannerIconBox = document.getElementById('auth-banner-icon-box');
-            const bannerTitle = document.getElementById('auth-banner-title');
-            const bannerSubtitle = document.getElementById('auth-banner-subtitle');
-            const bannerBtn = document.getElementById('auth-banner-btn');
-
-            if (!user) {
-                if (headerLabel) headerLabel.textContent = 'Iniciar Sesión';
-                if (statusBadge) {
-                    statusBadge.textContent = 'Modo Local (Sin sesión)';
-                    statusBadge.className = 'px-2.5 py-0.5 rounded-full font-bold bg-slate-200 text-slate-700';
-                }
-                if (uidText) uidText.textContent = 'Inicia sesión para vincular tu cuenta';
-                if (emailRow) emailRow.classList.add('hidden');
-                if (formsContainer) formsContainer.classList.remove('hidden');
-                if (signedInActions) signedInActions.classList.add('hidden');
-                if (banner) {
-                    banner.className = 'bg-indigo-50 border border-indigo-200 rounded-2xl p-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
-                    if (bannerIconBox) bannerIconBox.className = 'bg-indigo-600 text-white p-2.5 rounded-xl shrink-0';
-                    if (bannerTitle) {
-                        bannerTitle.className = 'text-xs sm:text-sm font-bold text-indigo-950';
-                        bannerTitle.textContent = 'Inicia sesión para guardar y sincronizar entre tu PC y tu celular';
-                    }
-                    if (bannerSubtitle) {
-                        bannerSubtitle.className = 'text-xs text-indigo-700 mt-0.5';
-                        bannerSubtitle.textContent = 'Crea tu cuenta con correo y contraseña para mantener tus meses guardados en cualquier dispositivo.';
-                    }
-                    if (bannerBtn) {
-                        bannerBtn.className = 'bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition shadow-sm inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer';
-                        bannerBtn.innerHTML = '<i class="fa-solid fa-user-check"></i><span>Iniciar Sesión / Crear Cuenta</span>';
-                    }
-                }
-                return;
-            }
-
-            if (uidText) uidText.textContent = user.uid;
-
-            if (user.isAnonymous) {
-                if (headerLabel) headerLabel.textContent = 'Iniciar Sesión';
-                if (statusBadge) {
-                    statusBadge.textContent = 'Sesión Invitado (Sin correo)';
-                    statusBadge.className = 'px-2.5 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800';
-                }
-                if (emailRow) emailRow.classList.add('hidden');
-                if (formsContainer) formsContainer.classList.remove('hidden');
-                if (signedInActions) signedInActions.classList.add('hidden');
-                if (banner) {
-                    banner.className = 'bg-indigo-50 border border-indigo-200 rounded-2xl p-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
-                    if (bannerIconBox) bannerIconBox.className = 'bg-indigo-600 text-white p-2.5 rounded-xl shrink-0';
-                    if (bannerTitle) {
-                        bannerTitle.className = 'text-xs sm:text-sm font-bold text-indigo-950';
-                        bannerTitle.textContent = 'Inicia sesión para guardar y sincronizar entre tu PC y tu celular';
-                    }
-                    if (bannerSubtitle) {
-                        bannerSubtitle.className = 'text-xs text-indigo-700 mt-0.5';
-                        bannerSubtitle.textContent = 'Actualmente estás en modo invitado. Vincula tu correo y contraseña para respaldar tus datos en la nube.';
-                    }
-                    if (bannerBtn) {
-                        bannerBtn.className = 'bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition shadow-sm inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer';
-                        bannerBtn.innerHTML = '<i class="fa-solid fa-user-check"></i><span>Iniciar Sesión / Crear Cuenta</span>';
-                    }
-                }
-            } else {
-                const displayEmail = user.email || 'Cuenta Activa';
-                if (headerLabel) headerLabel.textContent = displayEmail.split('@')[0];
-                if (statusBadge) {
-                    statusBadge.textContent = 'Sincronizado (PC + Celular)';
-                    statusBadge.className = 'px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800';
-                }
-                if (emailRow) emailRow.classList.remove('hidden');
-                if (emailText) emailText.textContent = displayEmail;
-                if (formsContainer) formsContainer.classList.add('hidden');
-                if (signedInActions) signedInActions.classList.remove('hidden');
-                if (banner) {
-                    banner.className = 'bg-emerald-50 border border-emerald-200 rounded-2xl p-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
-                    if (bannerIconBox) bannerIconBox.className = 'bg-emerald-600 text-white p-2.5 rounded-xl shrink-0';
-                    if (bannerTitle) {
-                        bannerTitle.className = 'text-xs sm:text-sm font-bold text-emerald-950';
-                        bannerTitle.textContent = `Cuenta sincronizada: ${displayEmail}`;
-                    }
-                    if (bannerSubtitle) {
-                        bannerSubtitle.className = 'text-xs text-emerald-700 mt-0.5';
-                        bannerSubtitle.textContent = 'Tus meses, ingresos y egresos están respaldados en la nube y disponibles en tu PC y celular.';
-                    }
-                    if (bannerBtn) {
-                        bannerBtn.className = 'bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition shadow-sm inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer';
-                        bannerBtn.innerHTML = '<i class="fa-solid fa-shield-check"></i><span>Mi Cuenta</span>';
-                    }
-                }
-            }
-        }
-
-        async function bootstrapFirebase(configObj) {
-            const appMod = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js");
-            fbAuthFns = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js");
-            fbFirestoreFns = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
-
-            firebaseApp = appMod.initializeApp(configObj);
-            auth = fbAuthFns.getAuth(firebaseApp);
-            db = fbFirestoreFns.getFirestore(firebaseApp);
-
-            fbAuthFns.onAuthStateChanged(auth, (user) => {
-                currentUser = user;
-                updateAuthUI(user);
-                if (!user) {
-                    if (unsubscribeMonthsSnapshot) {
-                        unsubscribeMonthsSnapshot();
-                        unsubscribeMonthsSnapshot = null;
-                    }
-                    setSyncIndicator('offline');
-                    return;
-                }
-                subscribeToUserMonths(user);
-            });
-
-            try {
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await fbAuthFns.signInWithCustomToken(auth, __initial_auth_token);
-                } else if (!auth.currentUser) {
-                    await fbAuthFns.signInAnonymously(auth);
-                }
-            } catch (authBootErr) {
-                // Si la autenticación anónima no está habilitada en el proyecto Firebase externo, el usuario aún puede iniciar sesión con correo/contraseña
-                updateAuthUI(auth.currentUser || null);
-            }
-        }
-
-        async function initFirebaseAndAuth() {
-            try {
-                let configToUse = null;
-                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                    configToUse = typeof __firebase_config === 'string'
-                        ? JSON.parse(__firebase_config)
-                        : __firebase_config;
-                } else {
-                    const savedCfg = localStorage.getItem(FIREBASE_CFG_KEY);
-                    if (savedCfg) {
-                        configToUse = JSON.parse(savedCfg);
-                        const jsonField = document.getElementById('custom-firebase-json');
-                        if (jsonField) jsonField.value = savedCfg;
-                    }
-                }
-
-                if (configToUse) {
-                    await bootstrapFirebase(configToUse);
-                } else {
-                    setSyncIndicator('offline');
-                    updateAuthUI(null);
-                }
-            } catch (err) {
-                setSyncIndicator('offline');
-                updateAuthUI(null);
-            }
-        }
-
         async function handleAuthFormSubmit(event) {
             event.preventDefault();
-            const errBox = document.getElementById('auth-error-msg');
+            const email = (document.getElementById('auth-email')?.value || '').trim();
+            const password = document.getElementById('auth-password')?.value || '';
+            const errEl = document.getElementById('auth-error-msg');
             const submitBtn = document.getElementById('auth-submit-btn');
-            const email = document.getElementById('auth-email').value.trim();
-            const password = document.getElementById('auth-password').value;
+
+            if (!email || !password) return;
 
             if (!auth || !fbAuthFns) {
-                const detailsBox = document.getElementById('external-firebase-details');
-                if (detailsBox) detailsBox.open = true;
-                errBox.textContent = 'Si abriste la app desde GitHub Pages, primero pega abajo la configuración JSON de tu proyecto Firebase y presiona "Conectar Proyecto Firebase".';
-                errBox.classList.remove('hidden');
+                await initFirebaseAndAuth();
+            }
+
+            if (!auth || !fbAuthFns) {
+                if (errEl) {
+                    errEl.textContent = 'No se pudo conectar con Firebase. Verifica tu conexión a internet.';
+                    errEl.classList.remove('hidden');
+                }
                 return;
             }
 
-            errBox.classList.add('hidden');
-            submitBtn.disabled = true;
-            const originalLabel = submitBtn.textContent;
-            submitBtn.textContent = 'Conectando...';
+            if (errEl) errEl.classList.add('hidden');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-70');
+            }
 
             try {
                 if (authMode === 'register') {
                     await fbAuthFns.createUserWithEmailAndPassword(auth, email, password);
-                    showToast('Cuenta creada y vinculada a la nube');
+                    showToast('¡Cuenta creada y sincronizada en la nube!');
                 } else {
                     await fbAuthFns.signInWithEmailAndPassword(auth, email, password);
-                    showToast('Sesión iniciada. Sincronizando tus datos...');
+                    showToast('Sesión iniciada correctamente');
                 }
-                document.getElementById('auth-password').value = '';
+                await saveState();
                 closeAuthModal();
-            } catch (error) {
-                let friendlyMsg = 'No se pudo completar la autenticación. Verifica tus datos.';
-                const code = error && error.code ? error.code : '';
-                if (code === 'auth/email-already-in-use') {
-                    friendlyMsg = 'Este correo ya tiene una cuenta creada. Cambia a la pestaña "Iniciar Sesión".';
-                } else if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
-                    friendlyMsg = 'Correo o contraseña incorrectos. Verifica e inténtalo de nuevo.';
+            } catch (err) {
+                let friendlyMsg = 'Ocurrió un error al autenticar. Verifica tus datos.';
+                const code = err?.code || '';
+                if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+                    friendlyMsg = 'Correo o contraseña incorrectos. Si es tu primera vez, cambia a "Crear Cuenta".';
+                } else if (code === 'auth/email-already-in-use') {
+                    friendlyMsg = 'Este correo ya está registrado. Cambia a la pestaña "Iniciar Sesión".';
                 } else if (code === 'auth/weak-password') {
                     friendlyMsg = 'La contraseña debe tener al menos 6 caracteres.';
-                } else if (code === 'auth/invalid-email') {
-                    friendlyMsg = 'El formato del correo electrónico no es válido.';
                 } else if (code === 'auth/operation-not-allowed') {
-                    friendlyMsg = 'Activa el proveedor "Correo electrónico/Contraseña" en Firebase Authentication.';
+                    friendlyMsg = 'Activa "Correo electrónico/contraseña" en Firebase Console > Authentication > Sign-in method.';
+                } else if (err?.message) {
+                    friendlyMsg = err.message;
                 }
-                errBox.textContent = friendlyMsg;
-                errBox.classList.remove('hidden');
+
+                if (errEl) {
+                    errEl.textContent = friendlyMsg;
+                    errEl.classList.remove('hidden');
+                }
             } finally {
-                submitBtn.disabled = false;
-                submitBtn.textContent = originalLabel;
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.classList.remove('opacity-70');
+                }
             }
         }
 
@@ -1365,35 +1347,121 @@
             if (!auth || !fbAuthFns) return;
             try {
                 await fbAuthFns.signOut(auth);
-                try {
-                    await fbAuthFns.signInAnonymously(auth);
-                } catch (e) {}
-                appState = {
-                    currentMonth: DEFAULT_MONTH,
-                    months: {
-                        [DEFAULT_MONTH]: createDefaultMonthData(DEFAULT_MONTH, false)
-                    }
-                };
-                syncInputsFromCurrentMonth();
+                currentUser = null;
+                updateAuthUI();
                 closeAuthModal();
-                showToast('Sesión cerrada correctamente', 'info');
+                showToast('Sesión cerrada en este dispositivo', 'info');
             } catch (e) {
-                showToast('Error al cerrar sesión', 'info');
+                showToast('No se pudo cerrar sesión', 'info');
             }
         }
 
         async function saveCustomFirebaseConfig() {
-            const rawJson = document.getElementById('custom-firebase-json').value.trim();
-            const errBox = document.getElementById('auth-error-msg');
+            const raw = (document.getElementById('custom-firebase-json')?.value || '').trim();
+            if (!raw) {
+                showToast('Pega primero tu configuración de Firebase', 'info');
+                return;
+            }
+
             try {
-                const parsed = JSON.parse(rawJson);
+                let parsed = null;
+                try {
+                    parsed = JSON.parse(raw);
+                } catch (jsonErr) {
+                    const normalized = raw
+                        .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+                        .replace(/'/g, '"')
+                        .replace(/,\s*}/g, '}');
+                    parsed = JSON.parse(normalized);
+                }
+
+                if (!parsed || !parsed.apiKey || !parsed.projectId) {
+                    throw new Error('Faltan campos apiKey o projectId');
+                }
+
                 localStorage.setItem(FIREBASE_CFG_KEY, JSON.stringify(parsed));
-                await bootstrapFirebase(parsed);
-                errBox.classList.add('hidden');
-                showToast('Firebase conectado. Ya puedes iniciar sesión.');
-            } catch (e) {
-                errBox.textContent = 'El formato JSON de Firebase no es válido. Verifica las llaves y comillas.';
-                errBox.classList.remove('hidden');
+                await initFirebaseAndAuth();
+                showToast('Proyecto Firebase conectado correctamente');
+            } catch (err) {
+                showToast('Formato inválido. Asegúrate de incluir apiKey y projectId', 'info');
+            }
+        }
+
+        function updateAuthUI() {
+            const isSignedIn = Boolean(currentUser && !currentUser.isAnonymous && currentUser.email);
+            const headerLabel = document.getElementById('header-auth-label');
+            const syncDot = document.getElementById('cloud-sync-dot');
+            const banner = document.getElementById('auth-promo-banner');
+            const bannerTitle = document.getElementById('auth-banner-title');
+            const bannerSub = document.getElementById('auth-banner-subtitle');
+            const bannerBtn = document.getElementById('auth-banner-btn');
+            const statusBadge = document.getElementById('auth-status-badge');
+            const emailRow = document.getElementById('auth-email-row');
+            const currentEmailEl = document.getElementById('auth-current-email');
+            const currentUidEl = document.getElementById('auth-current-uid');
+            const formsContainer = document.getElementById('auth-forms-container');
+            const signedInActions = document.getElementById('auth-signed-in-actions');
+
+            if (isSignedIn) {
+                const shortUser = currentUser.email.split('@')[0];
+                if (headerLabel) headerLabel.textContent = shortUser;
+                if (syncDot) {
+                    syncDot.className = 'w-2 h-2 rounded-full bg-emerald-300';
+                    syncDot.title = 'Sincronizado en la nube';
+                }
+                if (banner) {
+                    banner.className = 'bg-emerald-50 border border-emerald-200 rounded-2xl p-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+                }
+                if (bannerTitle) {
+                    bannerTitle.className = 'text-xs sm:text-sm font-bold text-emerald-950';
+                    bannerTitle.textContent = `Sincronización activa con ${currentUser.email}`;
+                }
+                if (bannerSub) {
+                    bannerSub.className = 'text-xs text-emerald-700 mt-0.5';
+                    bannerSub.textContent = 'Tus meses, ingresos y egresos están respaldados en la nube para tu PC y tu celular.';
+                }
+                if (bannerBtn) {
+                    bannerBtn.className = 'bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition shadow-sm inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer';
+                    bannerBtn.innerHTML = '<i class="fa-solid fa-cloud-check"></i><span>Cuenta Conectada</span>';
+                }
+                if (statusBadge) {
+                    statusBadge.className = 'px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800';
+                    statusBadge.textContent = 'Conectado y Sincronizado';
+                }
+                if (emailRow) emailRow.classList.remove('hidden');
+                if (currentEmailEl) currentEmailEl.textContent = currentUser.email;
+                if (currentUidEl) currentUidEl.textContent = currentUser.uid;
+                if (formsContainer) formsContainer.classList.add('hidden');
+                if (signedInActions) signedInActions.classList.remove('hidden');
+            } else {
+                if (headerLabel) headerLabel.textContent = 'Iniciar Sesión';
+                if (syncDot) {
+                    syncDot.className = 'w-2 h-2 rounded-full bg-amber-300';
+                    syncDot.title = 'Modo local sin iniciar sesión';
+                }
+                if (banner) {
+                    banner.className = 'bg-indigo-50 border border-indigo-200 rounded-2xl p-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+                }
+                if (bannerTitle) {
+                    bannerTitle.className = 'text-xs sm:text-sm font-bold text-indigo-950';
+                    bannerTitle.textContent = 'Inicia sesión para guardar y sincronizar entre tu PC y tu celular';
+                }
+                if (bannerSub) {
+                    bannerSub.className = 'text-xs text-indigo-700 mt-0.5';
+                    bannerSub.textContent = 'Crea tu cuenta con correo y contraseña para mantener tus meses guardados en cualquier dispositivo.';
+                }
+                if (bannerBtn) {
+                    bannerBtn.className = 'bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition shadow-sm inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer';
+                    bannerBtn.innerHTML = '<i class="fa-solid fa-user-check"></i><span>Iniciar Sesión / Crear Cuenta</span>';
+                }
+                if (statusBadge) {
+                    statusBadge.className = 'px-2.5 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800';
+                    statusBadge.textContent = 'Modo Local (Sin sesión)';
+                }
+                if (emailRow) emailRow.classList.add('hidden');
+                if (currentUidEl) currentUidEl.textContent = 'Inicia sesión para vincular tu cuenta';
+                if (formsContainer) formsContainer.classList.remove('hidden');
+                if (signedInActions) signedInActions.classList.add('hidden');
             }
         }
 
@@ -1401,18 +1469,18 @@
         // NAVEGACIÓN ENTRE PESTAÑAS Y CAMBIO DE MES
         // =========================================================
         function switchTab(tabName) {
-            const tabs = ['dashboard', 'income', 'expenses', 'advisor'];
-            tabs.forEach((t) => {
-                const viewEl = document.getElementById(`view-${t}`);
-                const btnEl = document.getElementById(`tab-${t}`);
-                if (!viewEl || !btnEl) return;
+            const views = ['dashboard', 'income', 'expenses', 'advisor'];
+            views.forEach((v) => {
+                const viewEl = document.getElementById(`view-${v}`);
+                const tabEl = document.getElementById(`tab-${v}`);
+                if (!viewEl || !tabEl) return;
 
-                if (t === tabName) {
+                if (v === tabName) {
                     viewEl.classList.remove('hidden');
-                    btnEl.className = 'tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition inline-flex items-center gap-2 bg-emerald-600 text-white shadow-sm cursor-pointer';
+                    tabEl.className = 'tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition inline-flex items-center gap-2 bg-emerald-600 text-white shadow-sm cursor-pointer';
                 } else {
                     viewEl.classList.add('hidden');
-                    btnEl.className = 'tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition inline-flex items-center gap-2 bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200 cursor-pointer';
+                    tabEl.className = 'tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition inline-flex items-center gap-2 bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200 cursor-pointer';
                 }
             });
 
@@ -1421,52 +1489,45 @@
             }
         }
 
-        function changeActiveMonth(newMonthKey) {
-            if (!newMonthKey) return;
-            appState.currentMonth = newMonthKey;
-            if (!appState.months[newMonthKey]) {
-                appState.months[newMonthKey] = createDefaultMonthData(newMonthKey, true);
-                showToast(`Mes ${formatMonthLabel(newMonthKey)} creado`, 'info');
-            } else {
-                showToast(`Mostrando ${formatMonthLabel(newMonthKey)}`, 'info');
+        function changeActiveMonth(newMonth) {
+            if (!newMonth) return;
+            appState.currentMonth = newMonth;
+            if (!appState.months[newMonth]) {
+                appState.months[newMonth] = createDefaultMonthData(newMonth, true);
+                reconcileAllRecurringExpenses(false);
+                showToast(`Mes ${formatMonthLabel(newMonth)} abierto`, 'info');
             }
             syncInputsFromCurrentMonth();
-            saveState(newMonthKey);
+            saveState();
         }
 
         function syncInputsFromCurrentMonth() {
-            const monthKey = appState.currentMonth || DEFAULT_MONTH;
-            const monthPicker = document.getElementById('active-month-picker');
-            if (monthPicker) monthPicker.value = monthKey;
-
             const data = getCurrentMonthData();
-            const inc = data.income;
+            const picker = document.getElementById('active-month-picker');
+            if (picker) picker.value = appState.currentMonth;
 
-            document.getElementById('inp-salary').value = inc.salary;
-            document.getElementById('inp-transport').value = inc.transport;
-            document.getElementById('inp-extras').value = inc.extras;
-            document.getElementById('inp-payday').value = inc.payday;
-            document.getElementById('chk-health').checked = !!inc.health;
-            document.getElementById('chk-pension').checked = !!inc.pension;
+            const inpSalary = document.getElementById('inp-salary');
+            const inpTransport = document.getElementById('inp-transport');
+            const inpExtras = document.getElementById('inp-extras');
+            const inpPayday = document.getElementById('inp-payday');
+            const chkHealth = document.getElementById('chk-health');
+            const chkPension = document.getElementById('chk-pension');
 
-            const extrasHint = document.getElementById('extras-saved-hint');
-            if (extrasHint) {
-                extrasHint.textContent = `Sumado al depósito neto: ${formatCOP(inc.extras)}`;
-            }
+            if (inpSalary) inpSalary.value = data.income.salary;
+            if (inpTransport) inpTransport.value = data.income.transport;
+            if (inpExtras) inpExtras.value = data.income.extras || 0;
+            if (inpPayday) inpPayday.value = data.income.payday || 20;
+            if (chkHealth) chkHealth.checked = Boolean(data.income.health);
+            if (chkPension) chkPension.checked = Boolean(data.income.pension);
 
-            const expDateInput = document.getElementById('expense-date');
-            if (expDateInput && !document.getElementById('expense-id').value) {
-                const dayStr = String(Math.min(28, Math.max(1, inc.payday || 20))).padStart(2, '0');
-                expDateInput.value = `${monthKey}-${dayStr}`;
-            }
-
+            resetExpenseForm();
             calculateIncome(false);
             renderExpenses();
             updateDashboard();
         }
 
         // =========================================================
-        // CÁLCULOS DE INGRESOS Y DEDUCCIONES DE LEY (COLOMBIA 2026)
+        // CÁLCULO DE INGRESOS Y DEDUCCIONES (COLOMBIA 2026)
         // =========================================================
         function computeNetIncomeObject(inc) {
             const salary = Math.max(0, Number(inc.salary) || 0);
@@ -1480,37 +1541,20 @@
             return { salary, transport, extras, healthDed, pensionDed, totalDeductions, gross, net };
         }
 
-        function previewExtraIncome() {
-            const val = Math.max(0, Number(document.getElementById('inp-extras').value) || 0);
-            document.getElementById('fmt-extras').textContent = formatCOP(val);
-        }
-
-        function saveExtraIncome() {
-            const data = getCurrentMonthData();
-            const val = Math.max(0, Number(document.getElementById('inp-extras').value) || 0);
-            data.income.extras = val;
-            const extrasHint = document.getElementById('extras-saved-hint');
-            if (extrasHint) {
-                extrasHint.textContent = `Sumado al depósito neto: ${formatCOP(val)}`;
-            }
-            calculateIncome(true);
-            showToast(`Ingreso extra de ${formatCOP(val)} sumado al depósito neto`);
-        }
-
         function calculateIncome(shouldSave = true) {
             const data = getCurrentMonthData();
-            data.income.salary = Math.max(0, Number(document.getElementById('inp-salary').value) || 0);
-            data.income.transport = Math.max(0, Number(document.getElementById('inp-transport').value) || 0);
-            data.income.extras = Math.max(0, Number(document.getElementById('inp-extras').value) || 0);
-            data.income.payday = Math.min(31, Math.max(1, Number(document.getElementById('inp-payday').value) || 20));
-            data.income.health = document.getElementById('chk-health').checked;
-            data.income.pension = document.getElementById('chk-pension').checked;
+            data.income.salary = Math.max(0, Number(document.getElementById('inp-salary')?.value) || 0);
+            data.income.transport = Math.max(0, Number(document.getElementById('inp-transport')?.value) || 0);
+            data.income.payday = Math.min(31, Math.max(1, Number(document.getElementById('inp-payday')?.value) || 20));
+            data.income.health = Boolean(document.getElementById('chk-health')?.checked);
+            data.income.pension = Boolean(document.getElementById('chk-pension')?.checked);
 
             const calc = computeNetIncomeObject(data.income);
 
             document.getElementById('fmt-salary').textContent = formatCOP(calc.salary);
             document.getElementById('fmt-transport').textContent = formatCOP(calc.transport);
             document.getElementById('fmt-extras').textContent = formatCOP(calc.extras);
+            document.getElementById('extras-saved-hint').textContent = `Sumado al depósito neto: ${formatCOP(calc.extras)}`;
 
             document.getElementById('display-health-deduction').textContent = `-${formatCOP(calc.healthDed)}`;
             document.getElementById('display-pension-deduction').textContent = `-${formatCOP(calc.pensionDed)}`;
@@ -1530,6 +1574,20 @@
             if (shouldSave) saveState();
         }
 
+        function previewExtraIncome() {
+            const val = Math.max(0, Number(document.getElementById('inp-extras')?.value) || 0);
+            const fmtEl = document.getElementById('fmt-extras');
+            if (fmtEl) fmtEl.textContent = formatCOP(val);
+        }
+
+        function saveExtraIncome() {
+            const data = getCurrentMonthData();
+            const val = Math.max(0, Number(document.getElementById('inp-extras')?.value) || 0);
+            data.income.extras = val;
+            calculateIncome(true);
+            showToast(`Ingreso extra de ${formatCOP(val)} guardado y sumado al depósito neto`);
+        }
+
         function resetIncomeTo2026() {
             const data = getCurrentMonthData();
             data.income = {
@@ -1542,124 +1600,89 @@
             };
             syncInputsFromCurrentMonth();
             saveState();
-            showToast('Ingresos restaurados a SMLMV Colombia 2026');
+            showToast('Ingresos restaurados al SMLMV Colombia 2026');
         }
 
         // =========================================================
-        // SIMULADOR DE FLUJO LIBRE Y DASHBOARD
+        // DASHBOARD, GRÁFICAS, SIMULADOR Y CONSOLIDADO MENSUAL
         // =========================================================
-        function handleSliderInput(changedKey) {
-            const data = getCurrentMonthData();
-            const calc = computeNetIncomeObject(data.income);
-            const totalExpenses = data.expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
-            const freeCash = Math.max(0, calc.net - totalExpenses);
-
-            let s = Number(document.getElementById('slider-savings').value) || 0;
-            let l = Number(document.getElementById('slider-leisure').value) || 0;
-            let e = Number(document.getElementById('slider-emergency').value) || 0;
-
-            if (s + l + e > freeCash) {
-                const excess = (s + l + e) - freeCash;
-                if (changedKey === 'savings') {
-                    const takeE = Math.min(e, excess);
-                    e -= takeE;
-                    l = Math.max(0, l - (excess - takeE));
-                } else if (changedKey === 'leisure') {
-                    const takeE = Math.min(e, excess);
-                    e -= takeE;
-                    s = Math.max(0, s - (excess - takeE));
-                } else {
-                    const takeL = Math.min(l, excess);
-                    l -= takeL;
-                    s = Math.max(0, s - (excess - takeL));
-                }
-            }
-
-            data.allocation = { savings: s, leisure: l, emergency: e };
-            updateDashboard();
-            saveState();
-        }
-
-        function resetSlidersToDefault() {
-            const data = getCurrentMonthData();
-            const calc = computeNetIncomeObject(data.income);
-            const totalExpenses = data.expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
-            const freeCash = Math.max(0, calc.net - totalExpenses);
-
-            if (freeCash >= 401128) {
-                data.allocation = {
-                    savings: 120000,
-                    leisure: 150000,
-                    emergency: freeCash - 270000
-                };
-            } else {
-                const s = Math.round(freeCash * 0.30);
-                const l = Math.round(freeCash * 0.37);
-                const e = Math.max(0, freeCash - s - l);
-                data.allocation = { savings: s, leisure: l, emergency: e };
-            }
-
-            updateDashboard();
-            saveState();
-            showToast('Distribución sugerida aplicada');
-        }
-
         function updateDashboard() {
             const data = getCurrentMonthData();
             const calc = computeNetIncomeObject(data.income);
             const totalExpenses = data.expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
             const freeCash = Math.max(0, calc.net - totalExpenses);
 
-            let { savings, leisure, emergency } = data.allocation;
-            if (savings + leisure + emergency > freeCash) {
-                savings = Math.min(savings, freeCash);
-                leisure = Math.min(leisure, Math.max(0, freeCash - savings));
-                emergency = Math.max(0, freeCash - savings - leisure);
-                data.allocation = { savings, leisure, emergency };
+            // Ajustar límites de los deslizadores al flujo libre actual
+            const sSavings = document.getElementById('slider-savings');
+            const sLeisure = document.getElementById('slider-leisure');
+            const sEmergency = document.getElementById('slider-emergency');
+
+            if (sSavings && sLeisure && sEmergency) {
+                sSavings.max = freeCash;
+                sLeisure.max = freeCash;
+                sEmergency.max = freeCash;
+
+                data.allocation.savings = Math.min(freeCash, Math.max(0, Number(data.allocation.savings) || 0));
+                data.allocation.leisure = Math.min(freeCash, Math.max(0, Number(data.allocation.leisure) || 0));
+                data.allocation.emergency = Math.min(freeCash, Math.max(0, Number(data.allocation.emergency) || 0));
+
+                sSavings.value = data.allocation.savings;
+                sLeisure.value = data.allocation.leisure;
+                sEmergency.value = data.allocation.emergency;
             }
 
-            const expPct = calc.net > 0 ? ((totalExpenses / calc.net) * 100).toFixed(1) : '0.0';
-            const freePct = calc.net > 0 ? ((freeCash / calc.net) * 100).toFixed(1) : '0.0';
+            const expPct = calc.net > 0 ? ((totalExpenses / calc.net) * 100) : 0;
+            const freePct = calc.net > 0 ? ((freeCash / calc.net) * 100) : 0;
+            const savPct = calc.net > 0 ? ((data.allocation.savings / calc.net) * 100) : 0;
+            const leiPct = calc.net > 0 ? ((data.allocation.leisure / calc.net) * 100) : 0;
+            const emgPct = calc.net > 0 ? ((data.allocation.emergency / calc.net) * 100) : 0;
 
             document.getElementById('dash-net-income').textContent = formatCOP(calc.net);
             document.getElementById('dash-payday-sub').innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> Depósito día ${data.income.payday}`;
             document.getElementById('dash-total-expenses').textContent = formatCOP(totalExpenses);
-            document.getElementById('dash-expense-ratio').textContent = `${expPct}% del ingreso neto`;
+            document.getElementById('dash-expense-ratio').textContent = `${expPct.toFixed(1)}% del ingreso neto`;
             document.getElementById('dash-free-cash').textContent = formatCOP(freeCash);
-            document.getElementById('dash-free-ratio').textContent = `${freePct}% disponible`;
-            document.getElementById('dash-suggested-saving').textContent = formatCOP(savings);
-            document.getElementById('dash-annual-saving').textContent = `${formatCOP(savings * 12)}/año`;
+            document.getElementById('dash-free-ratio').textContent = `${freePct.toFixed(1)}% disponible`;
+            document.getElementById('dash-suggested-saving').textContent = formatCOP(data.allocation.savings);
+            document.getElementById('dash-annual-saving').textContent = `${formatCOP(data.allocation.savings * 12)}/año`;
 
-            // Barra superior de distribución
             document.getElementById('total-net-badge').textContent = `100% = ${formatCOP(calc.net)}`;
-            const pExp = calc.net > 0 ? Math.min(100, (totalExpenses / calc.net) * 100) : 0;
-            const pSav = calc.net > 0 ? Math.min(100, (savings / calc.net) * 100) : 0;
-            const pLei = calc.net > 0 ? Math.min(100, (leisure / calc.net) * 100) : 0;
-            const pEmg = calc.net > 0 ? Math.min(100, (emergency / calc.net) * 100) : 0;
+            document.getElementById('bar-expenses').style.width = `${Math.min(100, expPct).toFixed(1)}%`;
+            document.getElementById('bar-savings').style.width = `${Math.min(100, savPct).toFixed(1)}%`;
+            document.getElementById('bar-leisure').style.width = `${Math.min(100, leiPct).toFixed(1)}%`;
+            document.getElementById('bar-emergency').style.width = `${Math.min(100, emgPct).toFixed(1)}%`;
 
-            document.getElementById('bar-expenses').style.width = `${pExp.toFixed(1)}%`;
-            document.getElementById('bar-savings').style.width = `${pSav.toFixed(1)}%`;
-            document.getElementById('bar-leisure').style.width = `${pLei.toFixed(1)}%`;
-            document.getElementById('bar-emergency').style.width = `${pEmg.toFixed(1)}%`;
+            document.getElementById('leg-expenses').textContent = `${expPct.toFixed(1)}%`;
+            document.getElementById('leg-savings').textContent = `${savPct.toFixed(1)}%`;
+            document.getElementById('leg-leisure').textContent = `${leiPct.toFixed(1)}%`;
+            document.getElementById('leg-emergency').textContent = `${emgPct.toFixed(1)}%`;
 
-            document.getElementById('leg-expenses').textContent = `${pExp.toFixed(1)}%`;
-            document.getElementById('leg-savings').textContent = `${pSav.toFixed(1)}%`;
-            document.getElementById('leg-leisure').textContent = `${pLei.toFixed(1)}%`;
-            document.getElementById('leg-emergency').textContent = `${pEmg.toFixed(1)}%`;
+            document.getElementById('cat-footer-reminder').innerHTML = `<i class="fa-solid fa-calendar-check text-emerald-600 mr-1.5"></i> Paga tus obligaciones entre el día ${data.income.payday} y el ${Math.min(30, data.income.payday + 2)}.`;
+            document.getElementById('cat-footer-total').textContent = formatCOP(totalExpenses);
 
-            // Sliders del simulador
+            // Actualizar contexto del Asesor de IA
+            const aiCtx = document.getElementById('ai-summary-context');
+            const aiMonthLabel = document.getElementById('ai-empty-month-label');
+            if (aiCtx) {
+                aiCtx.textContent = `Analizamos tu ingreso neto real (${formatCOP(calc.net)} COP), tus egresos fijos (${formatCOP(totalExpenses)} COP) y tu distribución de ahorro, ocio y urgencias en ${formatMonthLabel(appState.currentMonth)}.`;
+            }
+            if (aiMonthLabel) {
+                aiMonthLabel.textContent = formatMonthLabel(appState.currentMonth);
+            }
+
+            updateAllocationUI(freeCash);
+            renderCategoryBreakdown(data, calc.net);
+            updateCharts(data, calc.net, totalExpenses);
+            renderConsolidatedMonths();
+        }
+
+        function updateAllocationUI(freeCash) {
+            const data = getCurrentMonthData();
+            const { savings, leisure, emergency } = data.allocation;
+            const assigned = savings + leisure + emergency;
+            const diff = freeCash - assigned;
+
             document.getElementById('slider-free-cash-label').textContent = formatCOP(freeCash);
-            const sSlider = document.getElementById('slider-savings');
-            const lSlider = document.getElementById('slider-leisure');
-            const eSlider = document.getElementById('slider-emergency');
-
-            sSlider.max = freeCash;
-            lSlider.max = freeCash;
-            eSlider.max = freeCash;
-            sSlider.value = savings;
-            lSlider.value = leisure;
-            eSlider.value = emergency;
-
             document.getElementById('rec-savings').textContent = formatCOP(savings);
             document.getElementById('rec-leisure').textContent = formatCOP(leisure);
             document.getElementById('rec-emergency').textContent = formatCOP(emergency);
@@ -1675,85 +1698,115 @@
             document.getElementById('pct-leisure').textContent = `${pctL}% del flujo libre`;
             document.getElementById('pct-emergency').textContent = `${pctE}% del flujo libre`;
 
-            const assigned = savings + leisure + emergency;
-            const unassigned = Math.max(0, freeCash - assigned);
             const banner = document.getElementById('allocation-status-banner');
-            if (freeCash === 0) {
-                banner.className = 'mb-4 p-3 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 bg-rose-500/20 border border-rose-500/40 text-rose-200';
-                banner.innerHTML = '<span>⚠️ Sin flujo libre disponible este mes</span>';
-            } else if (unassigned === 0) {
+            if (!banner) return;
+
+            if (Math.abs(diff) <= 10) {
                 banner.className = 'mb-4 p-3 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 bg-emerald-500/15 border border-emerald-500/30 text-emerald-300';
-                banner.innerHTML = `<span>✅ 100% del flujo libre asignado (${formatCOP(assigned)})</span>`;
+                banner.innerHTML = `<span>✅ 100% del flujo libre asignado (${formatCOP(freeCash)})</span>`;
+            } else if (diff > 0) {
+                banner.className = 'mb-4 p-3 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 bg-amber-500/15 border border-amber-500/30 text-amber-300';
+                banner.innerHTML = `<span>💡 Te quedan <strong>${formatCOP(diff)}</strong> sin asignar en tu flujo libre.</span>`;
             } else {
-                const assignedPct = ((assigned / freeCash) * 100).toFixed(0);
-                banner.className = 'mb-4 p-3 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 bg-amber-500/15 border border-amber-500/30 text-amber-200';
-                banner.innerHTML = `<span>📊 ${assignedPct}% asignado • Sin asignar: ${formatCOP(unassigned)}</span>`;
+                banner.className = 'mb-4 p-3 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 bg-rose-500/20 border border-rose-500/40 text-rose-300';
+                banner.innerHTML = `<span>⚠️ Excediste tu flujo libre por <strong>${formatCOP(Math.abs(diff))}</strong>.</span>`;
             }
-
-            // Desglose por categoría
-            const catTotals = {};
-            data.expenses.forEach((exp) => {
-                catTotals[exp.category] = (catTotals[exp.category] || 0) + (Number(exp.amount) || 0);
-            });
-
-            const breakdownContainer = document.getElementById('category-breakdown-list');
-            const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
-
-            if (sortedCats.length === 0) {
-                breakdownContainer.innerHTML = '<p class="text-xs text-slate-400 py-6 text-center">No hay egresos registrados en este mes.</p>';
-            } else {
-                breakdownContainer.innerHTML = sortedCats.map(([cat, amount]) => {
-                    const pct = calc.net > 0 ? ((amount / calc.net) * 100).toFixed(1) : '0.0';
-                    const colorObj = CATEGORY_COLORS[cat] || CATEGORY_COLORS['Otros'];
-                    return `
-                        <div>
-                            <div class="flex justify-between items-center text-xs mb-1">
-                                <span class="font-semibold text-slate-700">${escapeHTML(cat)}</span>
-                                <span class="font-bold text-slate-900">${formatCOP(amount)} <span class="text-slate-400 font-medium">(${pct}%)</span></span>
-                            </div>
-                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                                <div class="${colorObj.bg} h-full rounded-full transition-all duration-300" style="width: ${Math.min(100, Number(pct))}%"></div>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
-
-            const pDay = data.income.payday || 20;
-            const endDay = Math.min(31, pDay + 2);
-            document.getElementById('cat-footer-reminder').innerHTML = `<i class="fa-solid fa-calendar-check text-emerald-600 mr-1.5"></i> Paga tus obligaciones entre el día ${pDay} y el ${endDay}.`;
-            document.getElementById('cat-footer-total').textContent = formatCOP(totalExpenses);
-
-            const aiContextEl = document.getElementById('ai-summary-context');
-            if (aiContextEl) {
-                aiContextEl.textContent = `Analizamos tu ingreso neto real (${formatCOP(calc.net)} COP), tus egresos fijos (${formatCOP(totalExpenses)} COP) y tu distribución de ahorro (${formatCOP(savings)}), ocio (${formatCOP(leisure)}) y urgencias (${formatCOP(emergency)}) para ${formatMonthLabel(appState.currentMonth)}.`;
-            }
-            const aiMonthEl = document.getElementById('ai-empty-month-label');
-            if (aiMonthEl) {
-                aiMonthEl.textContent = formatMonthLabel(appState.currentMonth);
-            }
-
-            updateCharts(totalExpenses, savings, leisure, emergency, sortedCats);
-            renderConsolidatedMonths();
         }
 
-        // =========================================================
-        // GRÁFICAS CON CHART.JS
-        // =========================================================
-        function updateCharts(totalExpenses, savings, leisure, emergency, sortedCats) {
+        function handleSliderInput(changedKey) {
+            const data = getCurrentMonthData();
+            const calc = computeNetIncomeObject(data.income);
+            const totalExpenses = data.expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+            const freeCash = Math.max(0, calc.net - totalExpenses);
+
+            data.allocation.savings = Number(document.getElementById('slider-savings')?.value) || 0;
+            data.allocation.leisure = Number(document.getElementById('slider-leisure')?.value) || 0;
+            data.allocation.emergency = Number(document.getElementById('slider-emergency')?.value) || 0;
+
+            if (changedKey === 'savings' || changedKey === 'leisure') {
+                const rem = freeCash - (data.allocation.savings + data.allocation.leisure);
+                if (rem >= 0) {
+                    data.allocation.emergency = rem;
+                }
+            }
+
+            updateDashboard();
+            saveState();
+        }
+
+        function resetSlidersToDefault() {
+            const data = getCurrentMonthData();
+            const calc = computeNetIncomeObject(data.income);
+            const totalExpenses = data.expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+            const freeCash = Math.max(0, calc.net - totalExpenses);
+
+            const sav = Math.min(120000, freeCash);
+            const lei = Math.min(150000, Math.max(0, freeCash - sav));
+            const emg = Math.max(0, freeCash - sav - lei);
+
+            data.allocation = { savings: sav, leisure: lei, emergency: emg };
+            updateDashboard();
+            saveState();
+            showToast('Distribución base aplicada');
+        }
+
+        function renderCategoryBreakdown(data, netIncome) {
+            const container = document.getElementById('category-breakdown-list');
+            if (!container) return;
+
+            const totalsByCat = {};
+            data.expenses.forEach((e) => {
+                totalsByCat[e.category] = (totalsByCat[e.category] || 0) + (Number(e.amount) || 0);
+            });
+
+            const entries = Object.entries(totalsByCat).sort((a, b) => b[1] - a[1]);
+            if (entries.length === 0) {
+                container.innerHTML = '<p class="text-xs text-slate-400 py-4 text-center">No hay egresos registrados en este mes.</p>';
+                return;
+            }
+
+            container.innerHTML = entries.map(([cat, amount]) => {
+                const pct = netIncome > 0 ? ((amount / netIncome) * 100) : 0;
+                const colorObj = CATEGORY_COLORS[cat] || CATEGORY_COLORS['Otros'];
+                return `
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="font-bold text-slate-800">${escapeHTML(cat)}</span>
+                            <span class="text-slate-600">
+                                <strong class="text-slate-900">${formatCOP(amount)}</strong>
+                                <span class="text-slate-400 ml-1">(${pct.toFixed(1)}%)</span>
+                            </span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="${colorObj.bg} h-full rounded-full transition-all duration-300" style="width: ${Math.min(100, pct).toFixed(1)}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateCharts(data, netIncome, totalExpenses) {
             if (typeof Chart === 'undefined') return;
 
-            const distCanvas = document.getElementById('chart-income-dist');
-            if (distCanvas) {
-                const distData = [totalExpenses, savings, leisure, emergency];
+            const ctx1 = document.getElementById('chart-income-dist');
+            const ctx2 = document.getElementById('chart-expenses-cat');
+
+            if (ctx1) {
+                const distData = [
+                    totalExpenses,
+                    data.allocation.savings,
+                    data.allocation.leisure,
+                    data.allocation.emergency
+                ];
+
                 if (incomeDistChart) {
                     incomeDistChart.data.datasets[0].data = distData;
-                    incomeDistChart.update('none');
+                    incomeDistChart.update();
                 } else {
-                    incomeDistChart = new Chart(distCanvas, {
+                    incomeDistChart = new Chart(ctx1, {
                         type: 'doughnut',
                         data: {
-                            labels: ['Egresos Fijos', 'Ahorro Mínimo', 'Ocio / Cine', 'Urgencias'],
+                            labels: ['Egresos Fijos', 'Ahorro', 'Ocio / Cine', 'Urgencias'],
                             datasets: [{
                                 data: distData,
                                 backgroundColor: ['#f43f5e', '#10b981', '#fbbf24', '#6366f1'],
@@ -1764,16 +1817,11 @@
                         options: {
                             responsive: true,
                             maintainAspectRatio: false,
-                            cutout: '62%',
+                            cutout: '64%',
                             plugins: {
                                 legend: {
                                     position: 'bottom',
-                                    labels: { boxWidth: 12, font: { family: 'Inter', size: 11 } }
-                                },
-                                tooltip: {
-                                    callbacks: {
-                                        label: (ctx) => `${ctx.label}: ${formatCOP(ctx.raw)}`
-                                    }
+                                    labels: { boxWidth: 12, font: { size: 11, family: 'Inter' } }
                                 }
                             }
                         }
@@ -1781,26 +1829,30 @@
                 }
             }
 
-            const catCanvas = document.getElementById('chart-expenses-cat');
-            if (catCanvas) {
-                const labels = sortedCats.length ? sortedCats.map(([c]) => c) : ['Sin gastos'];
-                const values = sortedCats.length ? sortedCats.map(([, v]) => v) : [0];
-                const colors = sortedCats.length
-                    ? sortedCats.map(([c]) => (CATEGORY_COLORS[c] || CATEGORY_COLORS['Otros']).hex)
+            if (ctx2) {
+                const totalsByCat = {};
+                data.expenses.forEach((e) => {
+                    totalsByCat[e.category] = (totalsByCat[e.category] || 0) + (Number(e.amount) || 0);
+                });
+                const sorted = Object.entries(totalsByCat).sort((a, b) => b[1] - a[1]);
+                const labels = sorted.length > 0 ? sorted.map(([c]) => c) : ['Sin gastos'];
+                const values = sorted.length > 0 ? sorted.map(([, v]) => v) : [0];
+                const colors = sorted.length > 0
+                    ? sorted.map(([c]) => (CATEGORY_COLORS[c] || CATEGORY_COLORS['Otros']).hex)
                     : ['#cbd5e1'];
 
                 if (expensesCatChart) {
                     expensesCatChart.data.labels = labels;
                     expensesCatChart.data.datasets[0].data = values;
                     expensesCatChart.data.datasets[0].backgroundColor = colors;
-                    expensesCatChart.update('none');
+                    expensesCatChart.update();
                 } else {
-                    expensesCatChart = new Chart(catCanvas, {
+                    expensesCatChart = new Chart(ctx2, {
                         type: 'bar',
                         data: {
                             labels,
                             datasets: [{
-                                label: 'Monto Mensual (COP)',
+                                label: 'Monto (COP)',
                                 data: values,
                                 backgroundColor: colors,
                                 borderRadius: 8
@@ -1810,23 +1862,18 @@
                             responsive: true,
                             maintainAspectRatio: false,
                             plugins: {
-                                legend: { display: false },
-                                tooltip: {
-                                    callbacks: {
-                                        label: (ctx) => formatCOP(ctx.raw)
-                                    }
-                                }
+                                legend: { display: false }
                             },
                             scales: {
                                 y: {
                                     beginAtZero: true,
                                     ticks: {
-                                        font: { family: 'Inter', size: 10 },
-                                        callback: (val) => '$' + (val / 1000).toLocaleString('es-CO') + 'k'
+                                        font: { size: 10 },
+                                        callback: (val) => '$' + (val / 1000) + 'k'
                                     }
                                 },
                                 x: {
-                                    ticks: { font: { family: 'Inter', size: 10 } }
+                                    ticks: { font: { size: 10 } }
                                 }
                             }
                         }
@@ -1835,18 +1882,15 @@
             }
         }
 
-        // =========================================================
-        // CONSOLIDADO HISTÓRICO POR MESES
-        // =========================================================
         function renderConsolidatedMonths() {
             const tbody = document.getElementById('consolidated-months-tbody');
             const tfoot = document.getElementById('consolidated-months-tfoot');
             const countBadge = document.getElementById('consolidated-months-count');
             if (!tbody || !tfoot) return;
 
-            const monthKeys = Object.keys(appState.months).sort();
+            const keys = Object.keys(appState.months).sort();
             if (countBadge) {
-                countBadge.textContent = `${monthKeys.length} ${monthKeys.length === 1 ? 'mes guardado' : 'meses guardados'}`;
+                countBadge.textContent = `${keys.length} ${keys.length === 1 ? 'mes guardado' : 'meses guardados'}`;
             }
 
             let sumNet = 0;
@@ -1855,10 +1899,10 @@
             let sumLei = 0;
             let sumEmg = 0;
 
-            tbody.innerHTML = monthKeys.map((mKey) => {
+            tbody.innerHTML = keys.map((mKey) => {
                 const mData = appState.months[mKey];
                 const calc = computeNetIncomeObject(mData.income);
-                const expTotal = mData.expenses.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+                const expTotal = mData.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
                 const sav = Number(mData.allocation?.savings) || 0;
                 const lei = Number(mData.allocation?.leisure) || 0;
                 const emg = Number(mData.allocation?.emergency) || 0;
@@ -1870,11 +1914,50 @@
                 sumEmg += emg;
 
                 const isCurrent = mKey === appState.currentMonth;
+                const incomingList = mData.expenses.filter((e) => e.replicatedFromMonth);
+                const outgoingSpecial = mData.expenses.filter((e) => !e.replicatedFromMonth && (e.frequency === 'bimonthly' || e.frequency === 'custom'));
+                const onceItems = mData.expenses.filter((e) => !e.replicatedFromMonth && e.frequency === 'once');
+
+                let badgesHtml = '';
+                if (incomingList.length > 0) {
+                    const hasBimonthly = incomingList.some((e) => e.frequency === 'bimonthly');
+                    const hasCustom = incomingList.some((e) => e.frequency === 'custom');
+                    if (hasBimonthly) {
+                        badgesHtml += '<span class="text-[10px] bg-indigo-100 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded-full font-bold">🔄 Cada 2 meses</span>';
+                    }
+                    if (hasCustom) {
+                        badgesHtml += '<span class="text-[10px] bg-purple-100 text-purple-700 border border-purple-200 px-2 py-0.5 rounded-full font-bold">🎛️ Personalizado</span>';
+                    }
+                    if (!hasBimonthly && !hasCustom) {
+                        badgesHtml += `<span class="text-[10px] bg-slate-100 text-slate-600 border border-slate-200 px-2 py-0.5 rounded-full font-semibold">🔁 ${incomingList.length} recurrentes</span>`;
+                    }
+                }
+                if (onceItems.length > 0) {
+                    badgesHtml += `<span class="text-[10px] bg-amber-100 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full font-bold">📌 ${onceItems.length} solo este mes</span>`;
+                }
+
+                let detailsHtml = '';
+                if (incomingList.length > 0) {
+                    const specialIncoming = incomingList.filter((e) => e.frequency === 'bimonthly' || e.frequency === 'custom');
+                    const listToShow = specialIncoming.length > 0 ? specialIncoming : incomingList;
+                    const visible = listToShow.slice(0, 2).map((e) => `${escapeHTML(e.name)} (${formatCOP(e.amount)})`).join(', ');
+                    const extraCount = listToShow.length > 2 ? ` +${listToShow.length - 2} más` : '';
+                    detailsHtml += `<div class="text-[11px] font-medium text-indigo-700 mt-1 flex items-center gap-1"><i class="fa-solid fa-arrows-rotate text-[10px]"></i><span>Incluye: <strong>${visible}${extraCount}</strong></span></div>`;
+                }
+                if (outgoingSpecial.length > 0) {
+                    const namesText = outgoingSpecial.map((e) => `${escapeHTML(e.name)} (${getFrequencyLabel(e.frequency)})`).join(', ');
+                    detailsHtml += `<div class="text-[11px] text-slate-500 mt-0.5">Programados desde aquí: <strong class="text-indigo-600">${namesText}</strong></div>`;
+                }
+
                 return `
                     <tr class="${isCurrent ? 'bg-emerald-50/60 font-semibold' : 'hover:bg-slate-50'}">
                         <td class="py-3 px-3 text-slate-900">
-                            ${escapeHTML(formatMonthLabel(mKey))}
-                            ${isCurrent ? '<span class="ml-1.5 text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded-full">Activo</span>' : ''}
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span>${escapeHTML(formatMonthLabel(mKey))}</span>
+                                ${isCurrent ? '<span class="text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded-full">Activo</span>' : ''}
+                                ${badgesHtml}
+                            </div>
+                            ${detailsHtml}
                         </td>
                         <td class="py-3 px-3 text-right text-slate-900">${formatCOP(calc.net)}</td>
                         <td class="py-3 px-3 text-right text-rose-600">${formatCOP(expTotal)}</td>
@@ -1882,8 +1965,8 @@
                         <td class="py-3 px-3 text-right text-amber-700">${formatCOP(lei)}</td>
                         <td class="py-3 px-3 text-right text-indigo-700">${formatCOP(emg)}</td>
                         <td class="py-3 px-3 text-center">
-                            <button type="button" onclick="changeActiveMonth('${mKey}')" class="text-xs font-semibold px-2.5 py-1 rounded-lg ${isCurrent ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'} cursor-pointer">
-                                ${isCurrent ? 'Editando' : 'Abrir'}
+                            <button type="button" onclick="changeActiveMonth('${mKey}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${isCurrent ? 'bg-slate-200 text-slate-600' : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100'} transition cursor-pointer">
+                                ${isCurrent ? 'Viendo' : 'Abrir'}
                             </button>
                         </td>
                     </tr>
@@ -1892,20 +1975,265 @@
 
             tfoot.innerHTML = `
                 <tr>
-                    <td class="py-3 px-3 rounded-bl-xl">Total Acumulado (${monthKeys.length} ${monthKeys.length === 1 ? 'mes' : 'meses'})</td>
-                    <td class="py-3 px-3 text-right">${formatCOP(sumNet)}</td>
+                    <td class="py-3 px-3 rounded-bl-xl">Total Acumulado (${keys.length})</td>
+                    <td class="py-3 px-3 text-right text-emerald-300">${formatCOP(sumNet)}</td>
                     <td class="py-3 px-3 text-right text-rose-300">${formatCOP(sumExp)}</td>
                     <td class="py-3 px-3 text-right text-emerald-300">${formatCOP(sumSav)}</td>
                     <td class="py-3 px-3 text-right text-amber-300">${formatCOP(sumLei)}</td>
-                    <td class="py-3 px-3 text-right text-indigo-300">${formatCOP(sumEmg)}</td>
-                    <td class="py-3 px-3 rounded-br-xl text-center text-[11px] text-slate-300">Consolidado</td>
+                    <td class="py-3 px-3 text-right text-sky-300">${formatCOP(sumEmg)}</td>
+                    <td class="py-3 px-3 rounded-br-xl"></td>
                 </tr>
             `;
         }
 
         // =========================================================
-        // GESTIÓN DE EGRESOS Y GASTOS (CON CALENDARIO DESPLEGABLE)
+        // GESTIÓN DE EGRESOS Y GASTOS (CON CALENDARIO Y REPETICIÓN)
         // =========================================================
+        function getFrequencyLabel(freq) {
+            if (freq === 'once') return 'Solo este mes';
+            if (freq === 'bimonthly') return 'Cada 2 meses';
+            if (freq === 'custom') return 'Personalizado';
+            return 'Todos los meses';
+        }
+
+        function setExpenseFrequency(freq) {
+            const validModes = ['once', 'monthly', 'bimonthly', 'custom'];
+            const normalized = validModes.includes(freq) ? freq : 'monthly';
+            const hiddenInput = document.getElementById('expense-frequency');
+            const customPanel = document.getElementById('custom-recurrence-panel');
+
+            if (hiddenInput) hiddenInput.value = normalized;
+
+            const btnStyles = {
+                once: { id: 'freq-btn-once', active: 'py-2 px-2.5 rounded-lg text-xs font-bold bg-amber-500 text-white shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer' },
+                monthly: { id: 'freq-btn-monthly', active: 'py-2 px-2.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer' },
+                bimonthly: { id: 'freq-btn-bimonthly', active: 'py-2 px-2.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer' },
+                custom: { id: 'freq-btn-custom', active: 'py-2 px-2.5 rounded-lg text-xs font-bold bg-purple-600 text-white shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer' }
+            };
+            const inactiveClass = 'py-2 px-2.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5 cursor-pointer';
+
+            Object.entries(btnStyles).forEach(([modeKey, cfg]) => {
+                const el = document.getElementById(cfg.id);
+                if (el) {
+                    el.className = modeKey === normalized ? cfg.active : inactiveClass;
+                }
+            });
+
+            if (customPanel) {
+                if (normalized === 'custom') {
+                    customPanel.classList.remove('hidden');
+                    if (selectedCustomMonths.length === 0) {
+                        selectedCustomMonths = [shiftMonthKey(appState.currentMonth, 3), shiftMonthKey(appState.currentMonth, 6)];
+                    }
+                    renderCustomMonthPills();
+                } else {
+                    customPanel.classList.add('hidden');
+                }
+            }
+
+            updateFrequencyHint();
+        }
+
+        function applyCustomIntervalPreset(intervalMonths) {
+            const step = Math.max(1, Number(intervalMonths) || 3);
+            const list = [];
+            for (let off = step; off <= 12; off += step) {
+                list.push(shiftMonthKey(appState.currentMonth, off));
+            }
+            selectedCustomMonths = list;
+            renderCustomMonthPills();
+            updateFrequencyHint();
+        }
+
+        function toggleCustomMonthPill(monthKey) {
+            if (!monthKey) return;
+            if (selectedCustomMonths.includes(monthKey)) {
+                selectedCustomMonths = selectedCustomMonths.filter((m) => m !== monthKey);
+            } else {
+                selectedCustomMonths = [...selectedCustomMonths, monthKey].sort();
+            }
+            renderCustomMonthPills();
+            updateFrequencyHint();
+        }
+
+        function renderCustomMonthPills() {
+            const grid = document.getElementById('custom-months-pills-grid');
+            if (!grid) return;
+
+            const upcoming = [];
+            for (let off = 1; off <= 12; off++) {
+                upcoming.push(shiftMonthKey(appState.currentMonth, off));
+            }
+
+            grid.innerHTML = upcoming.map((mKey) => {
+                const isSelected = selectedCustomMonths.includes(mKey);
+                const cls = isSelected
+                    ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-purple-600 text-white shadow-sm transition cursor-pointer'
+                    : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 hover:border-purple-300 transition cursor-pointer';
+                return `<button type="button" onclick="toggleCustomMonthPill('${mKey}')" class="${cls}">${escapeHTML(formatShortMonthLabel(mKey))}</button>`;
+            }).join('');
+        }
+
+        function updateFrequencyHint() {
+            const hintEl = document.getElementById('expense-frequency-hint');
+            const freq = document.getElementById('expense-frequency')?.value || 'monthly';
+            const rawAmount = Math.max(0, Number(document.getElementById('expense-amount')?.value) || 0);
+            if (!hintEl) return;
+
+            if (freq === 'once') {
+                hintEl.innerHTML = `<i class="fa-solid fa-calendar-day text-amber-600 mr-1"></i> <strong>Pago único:</strong> se aplicará únicamente en <strong>${escapeHTML(formatMonthLabel(appState.currentMonth))}</strong> y no se repetirá.`;
+            } else if (freq === 'bimonthly') {
+                const half = Math.round(rawAmount / 2);
+                const nextMonthsPreview = [2, 4, 6].map((off) => formatMonthLabel(shiftMonthKey(appState.currentMonth, off))).join(', ');
+                hintEl.innerHTML = rawAmount > 0
+                    ? `<i class="fa-solid fa-arrows-rotate text-indigo-600 mr-1"></i> Aparecerá en el Consolidado en <strong>${escapeHTML(nextMonthsPreview)}...</strong> (provisión: <strong>${formatCOP(half)}/mes</strong>).`
+                    : `<i class="fa-solid fa-arrows-rotate text-indigo-600 mr-1"></i> Se repetirá cada 2 meses en <strong>${escapeHTML(nextMonthsPreview)}...</strong>.`;
+            } else if (freq === 'custom') {
+                const count = selectedCustomMonths.length;
+                const preview = selectedCustomMonths.slice(0, 4).map((m) => formatShortMonthLabel(m)).join(', ');
+                hintEl.innerHTML = count > 0
+                    ? `<i class="fa-solid fa-sliders text-purple-600 mr-1"></i> Se repetirá en <strong>${count} ${count === 1 ? 'mes adicional' : 'meses adicionales'}</strong> (${escapeHTML(preview)}${count > 4 ? '...' : ''}).`
+                    : `<i class="fa-solid fa-sliders text-purple-600 mr-1"></i> Selecciona arriba los meses exactos en los que deseas repetir este gasto.`;
+            } else {
+                hintEl.innerHTML = `<i class="fa-solid fa-circle-info text-emerald-600 mr-1"></i> Gasto fijo: se repite <strong>todos los meses</strong> en el Consolidado.`;
+            }
+        }
+
+        function getValidDateForMonth(monthKey, dayStr) {
+            const [y, m] = monthKey.split('-').map(Number);
+            const maxDays = new Date(y, m, 0).getDate();
+            const safeDay = String(Math.min(maxDays, Math.max(1, parseInt(dayStr, 10) || 20))).padStart(2, '0');
+            return `${monthKey}-${safeDay}`;
+        }
+
+        function getRecurrenceTargetMonths(sourceMonthKey, item) {
+            const freq = item.frequency || 'monthly';
+            if (freq === 'once') return [];
+            if (freq === 'monthly') {
+                const list = [];
+                for (let off = 1; off <= 11; off++) {
+                    list.push(shiftMonthKey(sourceMonthKey, off));
+                }
+                return list;
+            }
+            if (freq === 'bimonthly') {
+                return [2, 4, 6, 8, 10].map((off) => shiftMonthKey(sourceMonthKey, off));
+            }
+            if (freq === 'custom') {
+                return Array.isArray(item.customMonths)
+                    ? item.customMonths.filter((m) => m && m !== sourceMonthKey).sort()
+                    : [];
+            }
+            return [];
+        }
+
+        function syncRecurringExpense(sourceMonthKey, item, forceRemove = false, persistCloud = true) {
+            if (!sourceMonthKey || !item || !item.id) return [];
+            if (item.replicatedFromMonth) return [];
+
+            const targetMonths = forceRemove ? [] : getRecurrenceTargetMonths(sourceMonthKey, item);
+            const targetSet = new Set(targetMonths);
+            const repPrefix = `rep-${item.id}-`;
+
+            // 1. Limpiar copias proyectadas en meses que ya no aplican
+            Object.keys(appState.months).forEach((mKey) => {
+                if (mKey === sourceMonthKey) return;
+                const mObj = appState.months[mKey];
+                if (!mObj || !Array.isArray(mObj.expenses)) return;
+
+                const beforeLen = mObj.expenses.length;
+                mObj.expenses = mObj.expenses.filter((e) => {
+                    if (!e.id || !e.id.startsWith(repPrefix)) return true;
+                    return targetSet.has(mKey);
+                });
+
+                if (mObj.expenses.length !== beforeLen) {
+                    const isAuto = Boolean(mObj.autoCreatedForRecurrence || mObj.autoCreatedForBimonthly);
+                    if (isAuto && mObj.expenses.length === 0 && mKey !== appState.currentMonth) {
+                        delete appState.months[mKey];
+                        if (persistCloud) deleteMonthFromCloud(mKey);
+                    } else if (persistCloud) {
+                        saveState(mKey);
+                    }
+                }
+            });
+
+            // 2. Crear o actualizar copias proyectadas en los meses destino
+            const createdOrUpdatedMonths = [];
+            targetMonths.forEach((nextMonthKey) => {
+                const repId = `${repPrefix}${nextMonthKey}`;
+
+                if (!appState.months[nextMonthKey]) {
+                    const projectedMonth = createDefaultMonthData(nextMonthKey, true);
+                    projectedMonth.autoCreatedForRecurrence = true;
+                    projectedMonth.allocation = { savings: 0, leisure: 0, emergency: 0 };
+                    appState.months[nextMonthKey] = projectedMonth;
+                }
+
+                const dayPart = item.date && item.date.includes('-') ? item.date.split('-')[2] : '20';
+                const validDate = getValidDateForMonth(nextMonthKey, dayPart);
+                const replicatedItem = {
+                    id: repId,
+                    name: item.name,
+                    amount: item.amount,
+                    category: item.category,
+                    date: validDate,
+                    frequency: item.frequency || 'monthly',
+                    customMonths: item.customMonths || [],
+                    replicatedFromMonth: sourceMonthKey,
+                    replicatedFromId: item.id
+                };
+
+                const existingIdx = appState.months[nextMonthKey].expenses.findIndex((e) => e.id === repId);
+                if (existingIdx !== -1) {
+                    appState.months[nextMonthKey].expenses[existingIdx] = replicatedItem;
+                } else {
+                    appState.months[nextMonthKey].expenses.push(replicatedItem);
+                }
+
+                createdOrUpdatedMonths.push(nextMonthKey);
+                if (persistCloud) saveState(nextMonthKey);
+            });
+
+            return createdOrUpdatedMonths;
+        }
+
+        function reconcileAllRecurringExpenses(persistCloud = false) {
+            const existingMonthKeys = Object.keys(appState.months).sort();
+            existingMonthKeys.forEach((mKey) => {
+                const expensesList = appState.months[mKey]?.expenses || [];
+                expensesList.forEach((item) => {
+                    if (item && !item.replicatedFromMonth && item.frequency && item.frequency !== 'once') {
+                        syncRecurringExpense(mKey, item, false, persistCloud);
+                    }
+                });
+            });
+        }
+
+        function toggleExpenseFrequencyInline(id) {
+            const data = getCurrentMonthData();
+            const item = data.expenses.find((e) => e.id === id);
+            if (!item) return;
+
+            const order = ['once', 'monthly', 'bimonthly'];
+            const currentIdx = order.indexOf(item.frequency || 'monthly');
+            item.frequency = currentIdx === -1 ? 'once' : order[(currentIdx + 1) % order.length];
+
+            const projectedMonths = syncRecurringExpense(appState.currentMonth, item, item.frequency === 'once', true);
+            renderExpenses();
+            updateDashboard();
+            saveState();
+
+            if (item.frequency === 'once') {
+                showToast(`"${item.name}" configurado solo para ${formatMonthLabel(appState.currentMonth)}`, 'info');
+            } else if (item.frequency === 'monthly') {
+                showToast(`"${item.name}" configurado para repetirse todos los meses`, 'info');
+            } else {
+                const previewLabels = projectedMonths.slice(0, 3).map((m) => formatMonthLabel(m)).join(', ');
+                showToast(`"${item.name}" proyectado cada 2 meses (${previewLabels}...)`, 'info');
+            }
+        }
+
         function handleExpenseSubmit(event) {
             event.preventDefault();
             const data = getCurrentMonthData();
@@ -1913,31 +2241,61 @@
             const name = document.getElementById('expense-name').value.trim();
             const amount = Math.max(1, Number(document.getElementById('expense-amount').value) || 0);
             const category = document.getElementById('expense-category').value;
+            const frequency = document.getElementById('expense-frequency').value || 'monthly';
             const date = document.getElementById('expense-date').value || `${appState.currentMonth}-20`;
+            const customMonths = frequency === 'custom' ? [...selectedCustomMonths] : [];
 
             if (!name) return;
 
+            let savedItem = null;
             if (editId) {
                 const idx = data.expenses.findIndex((item) => item.id === editId);
                 if (idx !== -1) {
-                    data.expenses[idx] = { id: editId, name, amount, category, date };
+                    const prev = data.expenses[idx];
+                    savedItem = {
+                        ...prev,
+                        id: editId,
+                        name,
+                        amount,
+                        category,
+                        date,
+                        frequency,
+                        customMonths
+                    };
+                    data.expenses[idx] = savedItem;
                 }
-                showToast('Egreso actualizado');
             } else {
-                data.expenses.push({
+                savedItem = {
                     id: 'exp-' + Date.now(),
                     name,
                     amount,
                     category,
-                    date
-                });
-                showToast('Egreso guardado en ' + formatMonthLabel(appState.currentMonth));
+                    date,
+                    frequency,
+                    customMonths
+                };
+                data.expenses.push(savedItem);
             }
+
+            const replicatedMonths = savedItem
+                ? syncRecurringExpense(appState.currentMonth, savedItem, frequency === 'once', true)
+                : [];
 
             resetExpenseForm();
             renderExpenses();
             updateDashboard();
             saveState();
+
+            if (frequency === 'once') {
+                showToast(`Egreso guardado solo para ${formatMonthLabel(appState.currentMonth)}`);
+            } else if (replicatedMonths.length > 0) {
+                const previewLabels = replicatedMonths.slice(0, 3).map((m) => formatShortMonthLabel(m)).join(', ');
+                showToast(`Guardado (${getFrequencyLabel(frequency)}) • Proyectado en ${previewLabels}...`);
+            } else if (editId) {
+                showToast('Egreso actualizado');
+            } else {
+                showToast('Egreso guardado');
+            }
         }
 
         function editExpense(id) {
@@ -1950,6 +2308,8 @@
             document.getElementById('expense-amount').value = item.amount;
             document.getElementById('expense-category').value = item.category;
             document.getElementById('expense-date').value = item.date || `${appState.currentMonth}-20`;
+            selectedCustomMonths = Array.isArray(item.customMonths) ? [...item.customMonths] : [];
+            setExpenseFrequency(item.frequency || 'monthly');
 
             document.getElementById('expense-form-title').innerHTML = '<i class="fa-solid fa-pen text-indigo-600 mr-2"></i> Editar Egreso';
             document.getElementById('expense-submit-btn').textContent = 'Actualizar Egreso';
@@ -1957,6 +2317,10 @@
 
         function deleteExpense(id) {
             const data = getCurrentMonthData();
+            const targetItem = data.expenses.find((e) => e.id === id);
+            if (targetItem) {
+                syncRecurringExpense(appState.currentMonth, targetItem, true, true);
+            }
             data.expenses = data.expenses.filter((e) => e.id !== id);
             if (document.getElementById('expense-id').value === id) {
                 resetExpenseForm();
@@ -1972,6 +2336,8 @@
             document.getElementById('expense-name').value = '';
             document.getElementById('expense-amount').value = '';
             document.getElementById('expense-category').value = 'Vivienda';
+            selectedCustomMonths = [];
+            setExpenseFrequency('monthly');
             const data = getCurrentMonthData();
             const dayStr = String(Math.min(28, Math.max(1, data.income.payday || 20))).padStart(2, '0');
             document.getElementById('expense-date').value = `${appState.currentMonth}-${dayStr}`;
@@ -1992,37 +2358,71 @@
             renderExpenses();
         }
 
+        function shiftMonthKey(monthKey, deltaMonths) {
+            const [y, m] = monthKey.split('-').map(Number);
+            const d = new Date(y, (m - 1) + deltaMonths, 1);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        }
+
         function copyExpensesFromPreviousMonth() {
             const currentKey = appState.currentMonth;
-            const otherMonths = Object.keys(appState.months)
-                .filter((k) => k < currentKey && appState.months[k].expenses.length > 0)
-                .sort();
-            const sourceKey = otherMonths.length > 0
-                ? otherMonths[otherMonths.length - 1]
-                : Object.keys(appState.months).find((k) => k !== currentKey && appState.months[k].expenses.length > 0);
+            const prev1Key = shiftMonthKey(currentKey, -1);
+            const prev2Key = shiftMonthKey(currentKey, -2);
+            const targetData = getCurrentMonthData();
+            const copied = [];
 
-            if (!sourceKey) {
-                showToast('No hay gastos en otros meses para copiar', 'info');
+            // 1. Gastos mensuales del mes inmediatamente anterior (M-1)
+            if (appState.months[prev1Key] && appState.months[prev1Key].expenses.length > 0) {
+                appState.months[prev1Key].expenses.forEach((item) => {
+                    if ((item.frequency || 'monthly') === 'monthly') {
+                        const alreadyProjected = targetData.expenses.some((existing) => existing.replicatedFromId === item.id || existing.id === `rep-${item.id}-${currentKey}`);
+                        if (!alreadyProjected) {
+                            const dayPart = item.date && item.date.includes('-') ? item.date.split('-')[2] : '20';
+                            copied.push({
+                                id: `${currentKey}-copy-${Date.now()}-${copied.length}`,
+                                name: item.name,
+                                amount: item.amount,
+                                category: item.category,
+                                date: `${currentKey}-${dayPart}`,
+                                frequency: 'monthly'
+                            });
+                        }
+                    }
+                });
+            }
+
+            // 2. Gastos bimensuales (Cada 2 meses) registrados hace 2 meses (M-2) que aún no estén proyectados
+            if (appState.months[prev2Key] && appState.months[prev2Key].expenses.length > 0) {
+                appState.months[prev2Key].expenses.forEach((item) => {
+                    if (item.frequency === 'bimonthly') {
+                        const alreadyProjected = targetData.expenses.some((existing) => existing.replicatedFromId === item.id);
+                        if (!alreadyProjected) {
+                            const dayPart = item.date && item.date.includes('-') ? item.date.split('-')[2] : '20';
+                            copied.push({
+                                id: `${currentKey}-bi-${Date.now()}-${copied.length}`,
+                                name: item.name,
+                                amount: item.amount,
+                                category: item.category,
+                                date: `${currentKey}-${dayPart}`,
+                                frequency: 'bimonthly',
+                                replicatedFromMonth: prev2Key,
+                                replicatedFromId: item.id
+                            });
+                        }
+                    }
+                });
+            }
+
+            if (copied.length === 0) {
+                showToast('No hay gastos recurrentes pendientes por copiar a este mes', 'info');
                 return;
             }
 
-            const targetData = getCurrentMonthData();
-            const sourceExpenses = appState.months[sourceKey].expenses;
-            targetData.expenses = sourceExpenses.map((item, idx) => {
-                const dayPart = item.date && item.date.includes('-') ? item.date.split('-')[2] : '20';
-                return {
-                    id: `${currentKey}-copy-${Date.now()}-${idx}`,
-                    name: item.name,
-                    amount: item.amount,
-                    category: item.category,
-                    date: `${currentKey}-${dayPart}`
-                };
-            });
-
+            targetData.expenses = [...targetData.expenses, ...copied];
             renderExpenses();
             updateDashboard();
             saveState();
-            showToast(`Gastos copiados desde ${formatMonthLabel(sourceKey)}`);
+            showToast(`${copied.length} gastos recurrentes copiados a ${formatMonthLabel(currentKey)}`);
         }
 
         function renderExpenses() {
@@ -2071,7 +2471,7 @@
                 container.innerHTML = `
                     <div class="text-center py-10 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-300">
                         <p class="text-sm font-semibold text-slate-600">No hay egresos registrados en esta vista</p>
-                        <p class="text-xs text-slate-400 mt-1">Usa el formulario de la izquierda para agregar un gasto con su fecha en calendario.</p>
+                        <p class="text-xs text-slate-400 mt-1">Usa el formulario de la izquierda para elegir si el gasto es solo por este mes, todos los meses, cada 2 meses o en los meses que tú decidas.</p>
                     </div>
                 `;
                 return;
@@ -2079,15 +2479,43 @@
 
             container.innerHTML = filtered.map((item) => {
                 const colorObj = CATEGORY_COLORS[item.category] || CATEGORY_COLORS['Otros'];
+                const freq = item.frequency || 'monthly';
+                const nextPayMonthLabel = formatMonthLabel(shiftMonthKey(appState.currentMonth, 2));
+
+                let freqBadge = '';
+                if (freq === 'once') {
+                    freqBadge = `<button type="button" onclick="toggleExpenseFrequencyInline('${item.id}')" title="Clic para cambiar repetición" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition inline-flex items-center gap-1 cursor-pointer"><i class="fa-solid fa-calendar-day text-[10px]"></i> Solo este mes</button>`;
+                } else if (freq === 'bimonthly') {
+                    freqBadge = `<button type="button" onclick="toggleExpenseFrequencyInline('${item.id}')" title="Clic para cambiar repetición" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition inline-flex items-center gap-1 cursor-pointer"><i class="fa-solid fa-arrows-rotate text-[10px]"></i> Cada 2 meses</button>`;
+                } else if (freq === 'custom') {
+                    freqBadge = `<button type="button" onclick="editExpense('${item.id}')" title="Clic para editar los meses elegidos" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100 transition inline-flex items-center gap-1 cursor-pointer"><i class="fa-solid fa-sliders text-[10px]"></i> Personalizado</button>`;
+                } else {
+                    freqBadge = `<button type="button" onclick="toggleExpenseFrequencyInline('${item.id}')" title="Clic para cambiar repetición" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition inline-flex items-center gap-1 cursor-pointer"><i class="fa-solid fa-calendar-check text-[10px]"></i> Todos los meses</button>`;
+                }
+
+                let extraInfo = '';
+                if (item.replicatedFromMonth) {
+                    extraInfo = `<span class="ml-2 text-indigo-600 font-medium">• Repetición desde ${escapeHTML(formatMonthLabel(item.replicatedFromMonth))}</span>`;
+                } else if (freq === 'once') {
+                    extraInfo = `<span class="ml-2 text-amber-700 font-medium">• No se repite en otros meses</span>`;
+                } else if (freq === 'bimonthly') {
+                    extraInfo = `<span class="ml-2 text-indigo-600 font-medium">• Vuelve a pagarse en <strong>${escapeHTML(nextPayMonthLabel)}</strong></span>`;
+                } else if (freq === 'custom' && Array.isArray(item.customMonths) && item.customMonths.length > 0) {
+                    const previewCustom = item.customMonths.slice(0, 3).map((m) => formatShortMonthLabel(m)).join(', ');
+                    extraInfo = `<span class="ml-2 text-purple-700 font-medium">• Programado en: <strong>${escapeHTML(previewCustom)}${item.customMonths.length > 3 ? '...' : ''}</strong></span>`;
+                }
+
                 return `
                     <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl border border-slate-200 hover:border-slate-300 bg-slate-50/50 transition">
                         <div class="space-y-1">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="text-sm font-bold text-slate-900">${escapeHTML(item.name)}</span>
                                 <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${colorObj.soft}">${escapeHTML(item.category)}</span>
+                                ${freqBadge}
                             </div>
                             <p class="text-xs text-slate-500">
                                 <i class="fa-regular fa-calendar mr-1 text-slate-400"></i> Fecha: <strong>${formatDateReadable(item.date)}</strong>
+                                ${extraInfo}
                             </p>
                         </div>
                         <div class="flex items-center gap-3">
@@ -2108,98 +2536,103 @@
         // GENERACIÓN LOCAL Y SEGURA DE PDF (jsPDF)
         // =========================================================
         function generateSecurePDF() {
-            if (!window.jspdf || !window.jspdf.jsPDF) {
-                showToast('Cargando librería PDF, intenta de nuevo en 1 segundo', 'info');
-                return;
-            }
-
-            const { jsPDF } = window.jspdf;
-            const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-            const data = getCurrentMonthData();
-            const calc = computeNetIncomeObject(data.income);
-            const totalExpenses = data.expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
-            const freeCash = Math.max(0, calc.net - totalExpenses);
-            const monthLabel = formatMonthLabel(appState.currentMonth);
-
-            // Encabezado oscuro corporativo
-            doc.setFillColor(15, 23, 42);
-            doc.rect(0, 0, 210, 34, 'F');
-            doc.setTextColor(255, 255, 255);
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(17);
-            doc.text('Finanzas Smart COP - Resumen Financiero', 14, 15);
-            doc.setFont('helvetica', 'normal');
-            doc.setFontSize(9.5);
-            doc.setTextColor(167, 243, 208);
-            doc.text(`Periodo: ${monthLabel}  |  Corte de Pago: Dia ${data.income.payday}  |  Generado 100% Local (Offline)`, 14, 23);
-
-            // Resumen numérico
-            let y = 44;
-            doc.setTextColor(15, 23, 42);
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(12);
-            doc.text('1. Resumen Ejecutivo del Mes', 14, y);
-            y += 7;
-
-            doc.setFont('helvetica', 'normal');
-            doc.setFontSize(10);
-            const summaryLines = [
-                `Ingreso Bruto Total: ${formatCOP(calc.gross)}  (Salario: ${formatCOP(calc.salary)} + Aux. Transporte: ${formatCOP(calc.transport)} + Extras: ${formatCOP(calc.extras)})`,
-                `Deducciones de Ley: -${formatCOP(calc.totalDeductions)}  (Salud 4%: -${formatCOP(calc.healthDed)} | Pension 4%: -${formatCOP(calc.pensionDed)})`,
-                `Ingreso Neto Real Disponible: ${formatCOP(calc.net)}`,
-                `Total Egresos Fijos: ${formatCOP(totalExpenses)}  |  Flujo Libre Disponible: ${formatCOP(freeCash)}`,
-                `Distribucion Flujo Libre -> Ahorro: ${formatCOP(data.allocation.savings)} | Ocio: ${formatCOP(data.allocation.leisure)} | Urgencias: ${formatCOP(data.allocation.emergency)}`
-            ];
-            summaryLines.forEach((line) => {
-                doc.text(line, 14, y);
-                y += 6;
-            });
-
-            // Captura de gráficas si existen en pantalla
-            y += 4;
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(12);
-            doc.text('2. Graficas de Distribucion y Egresos', 14, y);
-            y += 5;
-
             try {
-                const c1 = document.getElementById('chart-income-dist');
-                const c2 = document.getElementById('chart-expenses-cat');
-                if (c1 && c2) {
-                    const img1 = c1.toDataURL('image/png', 1.0);
-                    const img2 = c2.toDataURL('image/png', 1.0);
-                    doc.addImage(img1, 'PNG', 14, y, 86, 58);
-                    doc.addImage(img2, 'PNG', 108, y, 88, 58);
-                    y += 65;
+                if (!window.jspdf || !window.jspdf.jsPDF) {
+                    showToast('Cargando librería PDF, intenta de nuevo en 1 segundo', 'info');
+                    return;
                 }
-            } catch (err) {}
 
-            // Listado de egresos
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(12);
-            doc.text('3. Detalle de Egresos Registrados', 14, y);
-            y += 7;
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+                const data = getCurrentMonthData();
+                const calc = computeNetIncomeObject(data.income);
+                const totalExpenses = data.expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+                const freeCash = Math.max(0, calc.net - totalExpenses);
+                const monthLabel = formatMonthLabel(appState.currentMonth);
 
-            doc.setFontSize(9.5);
-            if (data.expenses.length === 0) {
+                // Encabezado oscuro corporativo
+                doc.setFillColor(15, 23, 42);
+                doc.rect(0, 0, 210, 34, 'F');
+                doc.setTextColor(255, 255, 255);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(17);
+                doc.text('Finanzas Smart COP - Resumen Financiero', 14, 15);
                 doc.setFont('helvetica', 'normal');
-                doc.text('No hay egresos registrados en este periodo.', 14, y);
-            } else {
-                data.expenses.forEach((exp) => {
-                    if (y > 275) {
-                        doc.addPage();
-                        y = 20;
-                    }
-                    doc.setFont('helvetica', 'bold');
-                    doc.text(`• ${exp.name}`, 14, y);
-                    doc.setFont('helvetica', 'normal');
-                    doc.text(`[${exp.category}] - Fecha: ${formatDateReadable(exp.date)} - ${formatCOP(exp.amount)}`, 82, y);
+                doc.setFontSize(9.5);
+                doc.setTextColor(167, 243, 208);
+                doc.text(`Periodo: ${monthLabel}  |  Corte de Pago: Dia ${data.income.payday}  |  Generado 100% Local (Offline)`, 14, 23);
+
+                // Resumen numérico
+                let y = 44;
+                doc.setTextColor(15, 23, 42);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(12);
+                doc.text('1. Resumen Ejecutivo del Mes', 14, y);
+                y += 7;
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(10);
+                const summaryLines = [
+                    `Ingreso Bruto Total: ${formatCOP(calc.gross)}  (Salario: ${formatCOP(calc.salary)} + Aux. Transporte: ${formatCOP(calc.transport)} + Extras: ${formatCOP(calc.extras)})`,
+                    `Deducciones de Ley: -${formatCOP(calc.totalDeductions)}  (Salud 4%: -${formatCOP(calc.healthDed)} | Pension 4%: -${formatCOP(calc.pensionDed)})`,
+                    `Ingreso Neto Real Disponible: ${formatCOP(calc.net)}`,
+                    `Total Egresos Fijos: ${formatCOP(totalExpenses)}  |  Flujo Libre Disponible: ${formatCOP(freeCash)}`,
+                    `Distribucion Flujo Libre -> Ahorro: ${formatCOP(data.allocation.savings)} | Ocio: ${formatCOP(data.allocation.leisure)} | Urgencias: ${formatCOP(data.allocation.emergency)}`
+                ];
+                summaryLines.forEach((line) => {
+                    doc.text(line, 14, y);
                     y += 6;
                 });
-            }
 
-            doc.save(`Resumen_Financiero_${appState.currentMonth}.pdf`);
-            showToast('PDF seguro descargado localmente');
+                // Captura de gráficas si existen en pantalla
+                y += 4;
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(12);
+                doc.text('2. Graficas de Distribucion y Egresos', 14, y);
+                y += 5;
+
+                try {
+                    const c1 = document.getElementById('chart-income-dist');
+                    const c2 = document.getElementById('chart-expenses-cat');
+                    if (c1 && c2) {
+                        const img1 = c1.toDataURL('image/png', 1.0);
+                        const img2 = c2.toDataURL('image/png', 1.0);
+                        doc.addImage(img1, 'PNG', 14, y, 86, 58);
+                        doc.addImage(img2, 'PNG', 108, y, 88, 58);
+                        y += 65;
+                    }
+                } catch (err) {}
+
+                // Listado de egresos
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(12);
+                doc.text('3. Detalle de Egresos Registrados', 14, y);
+                y += 7;
+
+                doc.setFontSize(9.5);
+                if (data.expenses.length === 0) {
+                    doc.setFont('helvetica', 'normal');
+                    doc.text('No hay egresos registrados en este periodo.', 14, y);
+                } else {
+                    data.expenses.forEach((exp) => {
+                        if (y > 275) {
+                            doc.addPage();
+                            y = 20;
+                        }
+                        const freqLabel = getFrequencyLabel(exp.frequency);
+                        doc.setFont('helvetica', 'bold');
+                        doc.text(`- ${exp.name}`, 14, y);
+                        doc.setFont('helvetica', 'normal');
+                        doc.text(`[${exp.category} • ${freqLabel}] - Fecha: ${formatDateReadable(exp.date)} - ${formatCOP(exp.amount)}`, 76, y);
+                        y += 6;
+                    });
+                }
+
+                doc.save(`Resumen_Financiero_${appState.currentMonth}.pdf`);
+                showToast('PDF seguro descargado localmente');
+            } catch (pdfErr) {
+                showToast('No se pudo generar el PDF en este navegador', 'info');
+            }
         }
 
         // =========================================================
@@ -2213,6 +2646,7 @@
 
             confirmBtn.onclick = () => {
                 appState.months[appState.currentMonth] = createDefaultMonthData(appState.currentMonth, false);
+                reconcileAllRecurringExpenses(true);
                 syncInputsFromCurrentMonth();
                 saveState();
                 closeConfirmModal();
@@ -2234,7 +2668,8 @@
         // =========================================================
         function getSavedGeminiKey() {
             try {
-                return (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+                const k = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+                return k.startsWith('AIza') ? k : '';
             } catch (e) {
                 return '';
             }
@@ -2247,7 +2682,7 @@
             const badge = document.getElementById('ai-security-badge');
             const isGithubPages = window.location.hostname.includes('github.io');
 
-            if (input && savedKey) {
+            if (input) {
                 input.value = savedKey;
             }
 
@@ -2266,7 +2701,7 @@
                     dot.title = 'Configura tu API Key gratuita en Asesor de IA';
                 }
                 if (badge) {
-                    badge.textContent = 'Requiere API Key gratuita para GitHub Pages';
+                    badge.textContent = 'Requiere API Key gratuita (AIza...) en GitHub Pages';
                     badge.className = 'text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full';
                 }
             } else {
@@ -2285,8 +2720,8 @@
                 showToast('Pega primero tu clave de Google AI Studio', 'info');
                 return;
             }
-            if (!(cleaned.startsWith('AIza') || cleaned.startsWith('AQ.')) || cleaned.length < 25) {
-                showToast('La clave debe empezar por "AIza..." o "AQ." y estar completa', 'info');
+            if (!cleaned.startsWith('AIza') || cleaned.length < 30) {
+                showToast('La clave válida de Google AI Studio empieza por "AIza..."', 'info');
                 return;
             }
             try {
@@ -2342,6 +2777,44 @@
             askGeminiAdvisor('custom', question);
         }
 
+        async function callGeminiWithKey(apiKeyToUse, payload) {
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKeyToUse)}`;
+            const delays = [1000, 2000, 4000];
+            let lastErr = '';
+
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        const errJson = await response.json().catch(() => ({}));
+                        lastErr = errJson?.error?.message || `Error HTTP ${response.status}`;
+                        if (response.status === 400 || response.status === 401 || response.status === 403) {
+                            return { ok: false, authError: true, error: lastErr };
+                        }
+                        throw new Error(lastErr);
+                    }
+
+                    const result = await response.json();
+                    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!text) {
+                        throw new Error('Respuesta vacía del modelo');
+                    }
+                    return { ok: true, text };
+                } catch (err) {
+                    lastErr = err.message || 'Error de conexión';
+                    if (attempt < delays.length) {
+                        await new Promise((r) => setTimeout(r, delays[attempt]));
+                    }
+                }
+            }
+            return { ok: false, authError: false, error: lastErr };
+        }
+
         async function askGeminiAdvisor(mode = 'full', customQuestion = '') {
             const responseBox = document.getElementById('ai-response-container');
             const fullBtn = document.getElementById('btn-ai-full-analysis');
@@ -2356,7 +2829,7 @@
                         <i class="fa-solid fa-key text-amber-400 text-2xl"></i>
                         <p class="text-sm font-bold text-amber-300">Configura tu API Key gratuita de Google AI Studio arriba</p>
                         <p class="text-xs text-slate-300 max-w-md mx-auto">
-                            Al abrir la app desde GitHub Pages necesitas pegar tu propia API Key en el recuadro blanco superior y presionar <strong>Guardar clave</strong> para proteger tu cuenta.
+                            Al abrir la app desde GitHub Pages necesitas pegar tu propia API Key (empieza por <strong>AIza...</strong>) en el recuadro blanco superior y presionar <strong>Guardar clave</strong>.
                         </p>
                     </div>
                 `;
@@ -2371,7 +2844,7 @@
 
             // Resumen anonimizado sin datos personales sensibles
             const expensesSummary = data.expenses.length > 0
-                ? data.expenses.map((e) => `- ${e.name} (${e.category}): ${formatCOP(e.amount)}`).join('\n')
+                ? data.expenses.map((e) => `- ${e.name} (${e.category}, ${getFrequencyLabel(e.frequency)}): ${formatCOP(e.amount)}`).join('\n')
                 : '- Sin egresos registrados';
 
             const financialSnapshot = `
@@ -2408,8 +2881,6 @@ ${expensesSummary}
                 </div>
             `;
 
-            const apiKey = savedKey || '';
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
             const payload = {
                 contents: [{ parts: [{ text: userPrompt }] }],
                 systemInstruction: {
@@ -2417,58 +2888,11 @@ ${expensesSummary}
                 }
             };
 
-            const delays = [1000, 2000, 4000];
-            let lastErrorDetail = '';
+            let res = await callGeminiWithKey(savedKey || '', payload);
 
-            for (let attempt = 0; attempt <= delays.length; attempt++) {
-                try {
-                    const response = await fetch(apiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-
-                    if (!response.ok) {
-                        const errJson = await response.json().catch(() => ({}));
-                        lastErrorDetail = errJson?.error?.message || `Error HTTP ${response.status}`;
-                        if (response.status === 400 || response.status === 401 || response.status === 403) {
-                            break;
-                        }
-                        throw new Error(lastErrorDetail);
-                    }
-
-                    const result = await response.json();
-                    const generatedText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-
-                    if (!generatedText) {
-                        throw new Error('Respuesta vacía del modelo');
-                    }
-
-                    responseBox.innerHTML = `
-                        <div class="space-y-3">
-                            <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
-                                <span class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-circle-check"></i> Recomendación Financiera • ${escapeHTML(monthLabel)}
-                                </span>
-                                <span class="text-[11px] text-slate-400">Análisis privado</span>
-                            </div>
-                            <div class="text-xs sm:text-sm text-slate-200 leading-relaxed">
-                                <p class="text-xs sm:text-sm text-slate-200 leading-relaxed mb-2.5">${formatAiMarkdown(generatedText)}</p>
-                            </div>
-                        </div>
-                    `;
-
-                    if (fullBtn) {
-                        fullBtn.disabled = false;
-                        fullBtn.classList.remove('opacity-70');
-                    }
-                    return;
-                } catch (err) {
-                    lastErrorDetail = err.message || 'Error de red';
-                    if (attempt < delays.length) {
-                        await new Promise((r) => setTimeout(r, delays[attempt]));
-                    }
-                }
+            // Si estamos en vista previa y una clave guardada falló, reintentar con la conexión automática del entorno
+            if (!res.ok && res.authError && savedKey && !isGithubPages) {
+                res = await callGeminiWithKey('', payload);
             }
 
             if (fullBtn) {
@@ -2476,15 +2900,31 @@ ${expensesSummary}
                 fullBtn.classList.remove('opacity-70');
             }
 
-            responseBox.innerHTML = `
-                <div class="text-center space-y-2 py-4">
-                    <i class="fa-solid fa-triangle-exclamation text-rose-400 text-2xl"></i>
-                    <p class="text-sm font-bold text-rose-300">No se pudo conectar con el Asesor de IA</p>
-                    <p class="text-xs text-slate-300 max-w-md mx-auto">
-                        ${escapeHTML(lastErrorDetail || 'Verifica tu conexión a internet o revisa que tu API Key de Google AI Studio sea válida.')}
-                    </p>
-                </div>
-            `;
+            if (res.ok) {
+                responseBox.innerHTML = `
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+                            <span class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-circle-check"></i> Recomendación Financiera • ${escapeHTML(monthLabel)}
+                            </span>
+                            <span class="text-[11px] text-slate-400">Análisis privado</span>
+                        </div>
+                        <div class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed mb-2.5">${formatAiMarkdown(res.text)}</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                responseBox.innerHTML = `
+                    <div class="text-center space-y-2 py-4">
+                        <i class="fa-solid fa-triangle-exclamation text-rose-400 text-2xl"></i>
+                        <p class="text-sm font-bold text-rose-300">No se pudo conectar con el Asesor de IA</p>
+                        <p class="text-xs text-slate-300 max-w-md mx-auto">
+                            ${escapeHTML(res.error || 'Verifica tu conexión a internet o revisa que tu API Key (AIza...) de Google AI Studio sea válida.')}
+                        </p>
+                    </div>
+                `;
+            }
         }
 
         // Exponer funciones al ámbito global window explícitamente
@@ -2502,6 +2942,11 @@ ${expensesSummary}
         window.resetIncomeTo2026 = resetIncomeTo2026;
         window.handleSliderInput = handleSliderInput;
         window.resetSlidersToDefault = resetSlidersToDefault;
+        window.setExpenseFrequency = setExpenseFrequency;
+        window.applyCustomIntervalPreset = applyCustomIntervalPreset;
+        window.toggleCustomMonthPill = toggleCustomMonthPill;
+        window.updateFrequencyHint = updateFrequencyHint;
+        window.toggleExpenseFrequencyInline = toggleExpenseFrequencyInline;
         window.handleExpenseSubmit = handleExpenseSubmit;
         window.editExpense = editExpense;
         window.deleteExpense = deleteExpense;
@@ -2530,12 +2975,17 @@ ${expensesSummary}
                     }
                 }
             } catch (e) {}
+            reconcileAllRecurringExpenses(false);
             initAiKeyUI();
             syncInputsFromCurrentMonth();
             initFirebaseAndAuth();
         }
 
-        window.addEventListener('DOMContentLoaded', initApp);
+        if (document.readyState === 'loading') {
+            window.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
     </script>
 </body>
 </html>
