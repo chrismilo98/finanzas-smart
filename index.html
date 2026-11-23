@@ -309,13 +309,52 @@
                             <h2 class="text-base font-bold text-white flex items-center">
                                 <i class="fa-solid fa-sliders text-emerald-400 mr-2"></i> Simulador de Flujo Libre
                             </h2>
-                            <button type="button" onclick="resetSlidersToDefault()" class="text-xs bg-white/10 hover:bg-white/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-1 rounded-lg font-medium transition cursor-pointer" title="Volver a $120k Ahorro / $150k Ocio / $131.128 Urgencias">
-                                Sugerido Base
-                            </button>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="resetSlidersToDefault()" class="text-xs bg-white/10 hover:bg-white/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-1 rounded-lg font-medium transition cursor-pointer" title="Volver a $120k Ahorro / $150k Ocio / $131.128 Urgencias">
+                                    Sugerido Base
+                                </button>
+                                <button type="button" id="btn-auto-distribute" onclick="toggleAutoDistributePrompt()" class="text-xs bg-indigo-500 hover:bg-indigo-400 text-white border border-indigo-300/40 px-2.5 py-1 rounded-lg font-bold transition shadow-sm inline-flex items-center gap-1 cursor-pointer" title="Repartir automáticamente según tu enfoque del mes">
+                                    <i class="fa-solid fa-wand-magic-sparkles text-[11px]"></i>
+                                    <span>Repartir Auto</span>
+                                </button>
+                            </div>
                         </div>
                         <p class="text-xs text-slate-300 mb-3">
                             Distribuye tus <strong id="slider-free-cash-label" class="text-white">$401.128</strong> libres mensuales:
                         </p>
+
+                        <!-- Selector Interactivo de Enfoque para Reparto Automático -->
+                        <div id="auto-distribute-prompt" class="hidden mb-4 p-3.5 rounded-xl bg-indigo-950/90 border border-indigo-400/40 space-y-2.5 shadow-inner">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-indigo-200 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-bullseye text-emerald-400"></i>
+                                    <span>¿Cuál es tu enfoque principal este mes?</span>
+                                </span>
+                                <button type="button" onclick="toggleAutoDistributePrompt(false)" class="text-slate-400 hover:text-white text-xs px-1.5 py-0.5 rounded cursor-pointer" title="Cerrar selector">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </div>
+                            <p class="text-[11px] text-slate-300">
+                                Elige una prioridad y organizaremos el 100% de tu flujo libre automáticamente:
+                            </p>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" onclick="applyAutoDistribution('savings')" class="p-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-400/40 text-center transition flex flex-col items-center gap-1 cursor-pointer">
+                                    <i class="fa-solid fa-vault text-emerald-400 text-sm"></i>
+                                    <span class="text-xs font-extrabold text-emerald-300">Ahorro</span>
+                                    <span class="text-[10px] text-slate-300">55% Ahorro</span>
+                                </button>
+                                <button type="button" onclick="applyAutoDistribution('leisure')" class="p-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/30 border border-amber-400/40 text-center transition flex flex-col items-center gap-1 cursor-pointer">
+                                    <i class="fa-solid fa-film text-amber-400 text-sm"></i>
+                                    <span class="text-xs font-extrabold text-amber-300">Ocio</span>
+                                    <span class="text-[10px] text-slate-300">55% Ocio</span>
+                                </button>
+                                <button type="button" onclick="applyAutoDistribution('emergency')" class="p-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/30 border border-sky-400/40 text-center transition flex flex-col items-center gap-1 cursor-pointer">
+                                    <i class="fa-solid fa-kit-medical text-sky-400 text-sm"></i>
+                                    <span class="text-xs font-extrabold text-sky-300">Colchón</span>
+                                    <span class="text-[10px] text-slate-300">55% Urgencias</span>
+                                </button>
+                            </div>
+                        </div>
 
                         <!-- Insignia de estado de asignación -->
                         <div id="allocation-status-banner" class="mb-4 p-3 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">
@@ -1745,9 +1784,68 @@
             const emg = Math.max(0, freeCash - sav - lei);
 
             data.allocation = { savings: sav, leisure: lei, emergency: emg };
+            toggleAutoDistributePrompt(false);
             updateDashboard();
             saveState();
             showToast('Distribución base aplicada');
+        }
+
+        function toggleAutoDistributePrompt(forceState = null) {
+            const promptEl = document.getElementById('auto-distribute-prompt');
+            if (!promptEl) return;
+            const shouldOpen = forceState !== null
+                ? Boolean(forceState)
+                : promptEl.classList.contains('hidden');
+
+            if (shouldOpen) {
+                promptEl.classList.remove('hidden');
+            } else {
+                promptEl.classList.add('hidden');
+            }
+        }
+
+        function applyAutoDistribution(focus) {
+            const data = getCurrentMonthData();
+            const calc = computeNetIncomeObject(data.income);
+            const totalExpenses = data.expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+            const freeCash = Math.max(0, calc.net - totalExpenses);
+
+            if (freeCash <= 0) {
+                data.allocation = { savings: 0, leisure: 0, emergency: 0 };
+                toggleAutoDistributePrompt(false);
+                updateDashboard();
+                saveState();
+                showToast('No tienes flujo libre disponible para repartir en este mes', 'info');
+                return;
+            }
+
+            let sav = 0;
+            let lei = 0;
+            let emg = 0;
+            let focusLabel = 'Ahorro';
+
+            if (focus === 'leisure') {
+                focusLabel = 'Ocio';
+                lei = Math.min(freeCash, Math.round((freeCash * 0.55) / 1000) * 1000);
+                sav = Math.min(freeCash - lei, Math.round((freeCash * 0.20) / 1000) * 1000);
+                emg = Math.max(0, freeCash - lei - sav);
+            } else if (focus === 'emergency') {
+                focusLabel = 'Colchón de Urgencias';
+                emg = Math.min(freeCash, Math.round((freeCash * 0.55) / 1000) * 1000);
+                sav = Math.min(freeCash - emg, Math.round((freeCash * 0.25) / 1000) * 1000);
+                lei = Math.max(0, freeCash - emg - sav);
+            } else {
+                focusLabel = 'Ahorro';
+                sav = Math.min(freeCash, Math.round((freeCash * 0.55) / 1000) * 1000);
+                lei = Math.min(freeCash - sav, Math.round((freeCash * 0.20) / 1000) * 1000);
+                emg = Math.max(0, freeCash - sav - lei);
+            }
+
+            data.allocation = { savings: sav, leisure: lei, emergency: emg };
+            toggleAutoDistributePrompt(false);
+            updateDashboard();
+            saveState();
+            showToast(`Flujo libre repartido con enfoque en ${focusLabel}`);
         }
 
         function renderCategoryBreakdown(data, netIncome) {
@@ -2942,8 +3040,8 @@ ${expensesSummary}
         window.resetIncomeTo2026 = resetIncomeTo2026;
         window.handleSliderInput = handleSliderInput;
         window.resetSlidersToDefault = resetSlidersToDefault;
-        window.setExpenseFrequency = setExpenseFrequency;
-        window.applyCustomIntervalPreset = applyCustomIntervalPreset;
+        window.toggleAutoDistributePrompt = toggleAutoDistributePrompt;
+        window.applyAutoDistribution = applyAutoDistribution;
         window.toggleCustomMonthPill = toggleCustomMonthPill;
         window.updateFrequencyHint = updateFrequencyHint;
         window.toggleExpenseFrequencyInline = toggleExpenseFrequencyInline;
