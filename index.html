@@ -167,6 +167,7 @@
                         <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Ingreso Neto Real</p>
                         <h3 id="dash-net-income" class="text-2xl font-extrabold text-slate-900 mt-1">$1.859.928</h3>
                         <p id="dash-payday-sub" class="text-xs text-emerald-600 mt-1 font-medium"><i class="fa-solid fa-circle-check mr-1"></i> Depósito día 20</p>
+                        <p id="dash-prima-badge" class="hidden mt-1.5 text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full w-fit"></p>
                     </div>
                     <div class="bg-emerald-50 text-emerald-600 p-3.5 rounded-2xl shrink-0">
                         <i class="fa-solid fa-wallet text-xl"></i>
@@ -178,6 +179,7 @@
                         <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Egresos Fijos</p>
                         <h3 id="dash-total-expenses" class="text-2xl font-extrabold text-rose-600 mt-1">$1.458.800</h3>
                         <p id="dash-expense-ratio" class="text-xs text-slate-500 mt-1 font-medium">78.4% del ingreso neto</p>
+                        <p id="dash-pending" class="text-xs font-semibold text-slate-600 mt-1"></p>
                     </div>
                     <div class="bg-rose-50 text-rose-600 p-3.5 rounded-2xl shrink-0">
                         <i class="fa-solid fa-file-invoice-dollar text-xl"></i>
@@ -265,12 +267,13 @@
                             <h3 class="text-base font-bold text-slate-900 flex items-center">
                                 <i class="fa-solid fa-chart-column text-indigo-600 mr-2"></i> Egresos por Categoría (COP)
                             </h3>
-                            <p class="text-xs text-slate-500 mt-0.5">Comparativa visual del peso mensual de cada categoría.</p>
+                            <p class="text-xs text-slate-500 mt-0.5">Peso de cada categoría y porcentaje acumulado (Pareto).</p>
                         </div>
                     </div>
                     <div class="relative h-64 w-full flex items-center justify-center">
                         <canvas id="chart-expenses-cat"></canvas>
                     </div>
+                    <p id="pareto-summary" class="hidden mt-4 text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3"></p>
                 </div>
             </div>
 
@@ -467,7 +470,7 @@
                     <div class="space-y-4">
                         <div>
                             <div class="flex justify-between items-center mb-1.5">
-                                <label for="inp-salary" class="text-xs font-bold text-slate-700 uppercase">Salario Básico Mensual (SMLMV <span class="smlmv-year">2026</span>)</label>
+                                <label for="inp-salary" class="text-xs font-bold text-slate-700 uppercase">Salario Básico Mensual</label>
                                 <span id="fmt-salary" class="text-xs font-bold text-emerald-700">$1.750.905</span>
                             </div>
                             <div class="relative">
@@ -483,9 +486,9 @@
                             </div>
                             <div class="relative">
                                 <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 font-semibold">$</span>
-                                <input type="number" id="inp-transport" value="249095" min="0" oninput="calculateIncome()" class="w-full pl-8 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                <input type="number" id="inp-transport" value="249095" min="0" oninput="calculateIncome()" class="disabled:opacity-50 disabled:cursor-not-allowed w-full pl-8 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
                             </div>
-                            <p class="text-[11px] text-slate-400 mt-1">El auxilio de transporte no tiene descuentos de salud ni pensión.</p>
+                            <p id="transport-hint" class="text-[11px] text-slate-400 mt-1">El auxilio de transporte no tiene descuentos de salud ni pensión.</p>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -521,7 +524,7 @@
                     <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 flex flex-col justify-between space-y-4">
                         <div>
                             <h3 class="text-sm font-bold text-slate-900 mb-1">Deducciones de Nómina (Ley Colombia)</h3>
-                            <p class="text-xs text-slate-500 mb-4">Se calculan sobre el salario básico mensual (4% Salud + 4% Pensión).</p>
+                            <p class="text-xs text-slate-500 mb-4">Se calculan sobre el salario básico mensual (4% Salud + 4% Pensión, más el Fondo de Solidaridad desde 4 salarios mínimos).</p>
 
                             <div class="space-y-3">
                                 <label for="chk-health" class="flex items-center justify-between p-3.5 bg-white rounded-xl border border-slate-200 cursor-pointer hover:border-emerald-400 transition">
@@ -539,7 +542,7 @@
                                     <div class="flex items-center space-x-3">
                                         <input type="checkbox" id="chk-pension" checked onchange="calculateIncome()" class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500 cursor-pointer">
                                         <div>
-                                            <span class="text-sm font-semibold text-slate-800 block">Descuento Pensión (4%)</span>
+                                            <span class="text-sm font-semibold text-slate-800 block">Descuento Pensión (<span id="pension-rate-label">4%</span>)</span>
                                             <span class="text-xs text-slate-500">Aporte obligatorio Fondo de Pensiones</span>
                                         </div>
                                     </div>
@@ -555,18 +558,78 @@
                     </div>
                 </div>
 
+                <!-- Prima y Vacaciones -->
+                <div class="mt-8">
+                    <h3 class="text-sm font-bold text-slate-900">Prima, Vacaciones y Cesantías</h3>
+                    <p class="text-xs text-slate-500 mt-0.5 mb-4">La prima se suma en junio y diciembre. Las vacaciones son parte de tu sueldo pagado por adelantado. Las cesantías van a tu fondo.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                            <div class="flex items-center justify-between gap-2 mb-4">
+                                <span class="text-sm font-bold text-slate-900"><i class="fa-solid fa-gift text-emerald-600 mr-1.5"></i>Prima de servicios</span>
+                                <label class="text-xs font-semibold text-slate-600 flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="chk-prima" checked onchange="calculateIncome()" class="w-4 h-4 text-emerald-600 rounded"> Recibo prima</label>
+                            </div>
+                            <label for="inp-prima-days" class="text-xs font-bold text-slate-700 uppercase">Días trabajados en el semestre</label>
+                            <input type="number" id="inp-prima-days" value="180" min="0" max="180" oninput="calculateIncome()" class="w-full mt-1.5 px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none disabled:opacity-50">
+                            <p id="prima-status" class="text-xs text-slate-500 mt-4"></p>
+                            <p id="prima-value" class="text-2xl font-extrabold text-emerald-700 mt-1">$0</p>
+                        </div>
+                        <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                            <div class="flex items-center justify-between gap-2 mb-4">
+                                <span class="text-sm font-bold text-slate-900"><i class="fa-solid fa-umbrella-beach text-emerald-600 mr-1.5"></i>Vacaciones</span>
+                                <label class="text-xs font-semibold text-slate-600 flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="chk-vacation" onchange="calculateIncome()" class="w-4 h-4 text-emerald-600 rounded"> Las tomo este mes</label>
+                            </div>
+                            <label for="inp-vacation-days" class="text-xs font-bold text-slate-700 uppercase">Días calendario de descanso</label>
+                            <input type="number" id="inp-vacation-days" value="21" min="0" max="30" oninput="calculateIncome()" class="w-full mt-1.5 px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none disabled:opacity-50">
+                            <p class="text-xs text-slate-500 mt-4">Pago por adelantado (no es dinero extra)</p>
+                            <p id="vacation-advance" class="text-2xl font-extrabold text-slate-900 mt-1">$0</p>
+                            <p id="vacation-note" class="text-xs mt-1"></p>
+                        </div>
+                        <div id="card-cesantias" class="md:col-span-2 bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                            <div class="flex items-center justify-between gap-2 mb-4">
+                                <span class="text-sm font-bold text-slate-900"><i class="fa-solid fa-piggy-bank text-emerald-600 mr-1.5"></i>Cesantías e intereses</span>
+                                <label class="text-xs font-semibold text-slate-600 flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="chk-ces" checked onchange="calculateIncome()" class="w-4 h-4 text-emerald-600 rounded"> Recibo cesantías</label>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                    <label id="ces-days-label" for="inp-ces-days" class="text-xs font-bold text-slate-700 uppercase">Días trabajados en el año</label>
+                                    <input type="number" id="inp-ces-days" value="360" min="0" max="360" oninput="calculateIncome()" class="w-full mt-1.5 px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none disabled:opacity-50">
+                                </div>
+                                <div>
+                                    <p id="ces-status" class="text-xs text-slate-500"></p>
+                                    <p id="ces-value" class="text-2xl font-extrabold text-slate-900 mt-1">$0</p>
+                                    <p class="text-xs text-slate-500 mt-1">Van a tu fondo: no suman a tu dinero disponible.</p>
+                                </div>
+                                <div>
+                                    <p id="ces-interest-status" class="text-xs text-slate-500"></p>
+                                    <p id="ces-interest-value" class="text-2xl font-extrabold text-emerald-700 mt-1">$0</p>
+                                    <p class="text-xs text-slate-500 mt-1">Intereses del 12% anual: llegan a tu cuenta en enero.</p>
+                                </div>
+                            </div>
+                            <div class="mt-4 pt-4 border-t border-slate-200 grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+                                <label class="text-xs font-semibold text-slate-600 flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="chk-ces-received" onchange="calculateIncome()" class="w-4 h-4 text-emerald-600 rounded"> Este mes me pagaron cesantías</label>
+                                <div>
+                                    <label for="inp-ces-amount" class="text-xs font-bold text-slate-700 uppercase">Valor recibido en tu cuenta</label>
+                                    <input type="number" id="inp-ces-amount" value="0" min="0" oninput="calculateIncome()" class="w-full mt-1.5 px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none disabled:opacity-50">
+                                </div>
+                                <p class="text-xs text-slate-500">Úsalo para liquidaciones o retiros que te consignen directamente.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Caja Resumen en Vivo: Bruto, Deducciones y Depósito Neto el Día 20 -->
                 <div class="mt-8 bg-emerald-50 border border-emerald-200 rounded-2xl p-6 grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
                     <div class="bg-white/80 p-4 rounded-xl border border-emerald-200/70">
                         <p class="text-xs font-bold text-slate-500 uppercase">Ingreso Bruto Total</p>
                         <p id="summary-gross-income" class="text-xl font-extrabold text-slate-900 mt-1">$2.000.000</p>
                         <p class="text-[11px] text-slate-500 mt-0.5">Salario + Transporte + Extras</p>
+                        <p id="summary-prima-line" class="hidden text-xs font-bold text-emerald-700 mt-1"></p>
                     </div>
 
                     <div class="bg-white/80 p-4 rounded-xl border border-rose-200/70">
                         <p class="text-xs font-bold text-slate-500 uppercase">Total Deducciones</p>
                         <p id="summary-total-deductions" class="text-xl font-extrabold text-rose-600 mt-1">-$140.072</p>
-                        <p class="text-[11px] text-slate-500 mt-0.5">Salud (4%) + Pensión (4%)</p>
+                        <p id="deductions-summary-label" class="text-[11px] text-slate-500 mt-0.5">Salud (4%) + Pensión (4%)</p>
                     </div>
 
                     <div class="bg-emerald-600 text-white p-4 rounded-xl shadow-md">
@@ -714,6 +777,17 @@
                         <button type="button" onclick="filterExpenses('Seguros / Salud')" class="cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer" data-cat="Seguros / Salud">Seguros / Salud</button>
                         <button type="button" onclick="filterExpenses('Transporte')" class="cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer" data-cat="Transporte">Transporte</button>
                         <button type="button" onclick="filterExpenses('Otros')" class="cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer" data-cat="Otros">Otros</button>
+                    </div>
+
+                    <div id="paid-summary" class="mb-4 bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                        <div class="flex flex-wrap justify-between gap-2 text-xs font-semibold text-slate-600">
+                            <span>Pagado: <strong id="paid-total" class="text-emerald-700">$0</strong></span>
+                            <span>Falta por pagar: <strong id="pending-total" class="text-rose-600">$0</strong></span>
+                        </div>
+                        <div class="h-2 mt-2.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div id="paid-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                        <p id="paid-count" class="text-[11px] text-slate-500 mt-2"></p>
                     </div>
 
                     <div id="expenses-list-container" class="space-y-3">
@@ -968,7 +1042,9 @@
         // CONFIGURACIÓN DE FIREBASE Y AUTENTICACIÓN EN LA NUBE
         // =========================================================
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'finanzas-smart-cop';
-        const DEFAULT_MONTH = '2026-11';
+        const TODAY = new Date();
+        const DEFAULT_MONTH = `${TODAY.getFullYear()}-${String(TODAY.getMonth() + 1).padStart(2, '0')}`;
+        let isFreshStart = true; // true si no hay datos guardados en este dispositivo
         const LOCAL_CACHE_KEY = 'finanzas_smart_cop_cache_v1';
         const FIREBASE_CFG_KEY = 'finanzas_smart_firebase_cfg_v1';
         const GEMINI_KEY_STORAGE = 'finanzas_smart_gemini_key_v1';
@@ -1252,6 +1328,14 @@
                     if (snapshot.empty) {
                         saveState();
                         return;
+                    }
+
+                    // Dispositivo nuevo con datos en la nube: no mezclar gastos de ejemplo
+                    if (isFreshStart) {
+                        isFreshStart = false;
+                        if (!snapshot.docs.some((d) => d.id === appState.currentMonth)) {
+                            appState.months[appState.currentMonth] = createDefaultMonthData(appState.currentMonth, true);
+                        }
                     }
 
                     let updated = false;
@@ -1601,6 +1685,14 @@
             if (inpPayday) inpPayday.value = data.income.payday || 20;
             if (chkHealth) chkHealth.checked = Boolean(data.income.health);
             if (chkPension) chkPension.checked = Boolean(data.income.pension);
+            document.getElementById('chk-ces').checked = data.income.cesEnabled !== false;
+            document.getElementById('inp-ces-days').value = data.income.cesDays ?? 360;
+            document.getElementById('chk-ces-received').checked = Boolean(data.income.cesReceived);
+            document.getElementById('inp-ces-amount').value = data.income.cesAmount || 0;
+            document.getElementById('chk-prima').checked = data.income.primaEnabled !== false;
+            document.getElementById('inp-prima-days').value = data.income.primaDays ?? 180;
+            document.getElementById('chk-vacation').checked = Boolean(data.income.vacationOn);
+            document.getElementById('inp-vacation-days').value = data.income.vacationDays ?? 21;
 
             resetExpenseForm();
             calculateIncome(false);
@@ -1611,27 +1703,168 @@
         // =========================================================
         // CÁLCULO DE INGRESOS Y DEDUCCIONES (COLOMBIA 2026)
         // =========================================================
-        function computeNetIncomeObject(inc) {
+        // Fondo de Solidaridad Pensional: [desde cuántos SMLMV, porcentaje]
+        const FSP_LEY_100 = [[20, 2], [19, 1.8], [18, 1.6], [17, 1.4], [16, 1.2], [4, 1]];
+        const FSP_LEY_2381 = [[20, 3], [19, 2.8], [11, 2.5], [7, 1.8], [4, 1.5]];
+        const LEY_2381_START = '2027-04'; // entrada en vigencia de la reforma pensional
+
+        function getFspRate(salary, monthKey) {
+            const table = monthKey >= LEY_2381_START ? FSP_LEY_2381 : FSP_LEY_100;
+            const times = salary / getSmlmv(monthKey).salary;
+            const row = table.find(([from]) => times >= from);
+            return row ? row[1] : 0;
+        }
+
+        // Salario + auxilio sobre el que se liquidan las cesantías.
+        // En enero se pagan las del año anterior, así que usa diciembre.
+        function getCesantiasBase(inc, monthKey) {
+            const [year, month] = String(monthKey).split('-').map(Number);
+            let refKey = monthKey;
+            let salary = Math.max(0, Number(inc.salary) || 0);
+            let transport = Math.max(0, Number(inc.transport) || 0);
+            if (month === 1) {
+                refKey = `${year - 1}-12`;
+                const previous = appState.months[refKey]?.income;
+                if (previous) {
+                    salary = Number(previous.salary) || 0;
+                    transport = Number(previous.transport) || 0;
+                } else if (salary === getSmlmv(monthKey).salary) {
+                    ({ salary, transport } = getSmlmv(refKey));
+                }
+            }
+            return salary + (salary <= getSmlmv(refKey).salary * 2 ? transport : 0);
+        }
+
+        function computeNetIncomeObject(inc, monthKey = appState.currentMonth) {
+            const smlmv = getSmlmv(monthKey);
             const salary = Math.max(0, Number(inc.salary) || 0);
-            const transport = Math.max(0, Number(inc.transport) || 0);
+            // El auxilio de transporte solo aplica hasta 2 salarios mínimos
+            const hasTransport = salary <= smlmv.salary * 2;
+            const fullTransport = hasTransport ? Math.max(0, Number(inc.transport) || 0) : 0;
+            // Vacaciones: no suman ingreso; solo se descuenta el auxilio de los días de descanso
+            const vacationDays = inc.vacationOn ? Math.min(30, Math.max(0, Number(inc.vacationDays ?? 21) || 0)) : 0;
+            const transportLost = Math.round(fullTransport * vacationDays / 30);
+            const transport = fullTransport - transportLost;
+            const vacationAdvance = Math.round(salary * vacationDays / 30);
+            // Prima: (salario + auxilio) x días trabajados / 360, en junio y diciembre
+            const month = Number(String(monthKey).slice(5, 7));
+            const primaOn = inc.primaEnabled !== false;
+            const primaDays = Math.min(180, Math.max(0, Number(inc.primaDays ?? 180) || 0));
+            const primaEstimate = primaOn ? Math.round((salary + fullTransport) * primaDays / 360) : 0;
+            const prima = (month === 6 || month === 12) ? primaEstimate : 0;
             const extras = Math.max(0, Number(inc.extras) || 0);
-            const healthDed = inc.health ? Math.round(salary * 0.04) : 0;
-            const pensionDed = inc.pension ? Math.round(salary * 0.04) : 0;
+            // La base de cotización tiene un tope de 25 SMLMV
+            const base = Math.min(salary, smlmv.salary * 25);
+            const healthDed = inc.health ? Math.round(base * 0.04) : 0;
+            const fspRate = inc.pension ? getFspRate(salary, monthKey) : 0;
+            const fspDed = Math.round(base * fspRate / 100);
+            const pensionDed = inc.pension ? Math.round(base * 0.04) + fspDed : 0;
             const totalDeductions = healthDed + pensionDed;
-            const gross = salary + transport + extras;
+            // Cesantías: van al fondo; en enero solo llegan los intereses (12% anual)
+            const cesOn = inc.cesEnabled !== false;
+            const cesDays = Math.min(360, Math.max(0, Number(inc.cesDays ?? 360) || 0));
+            const cesantias = cesOn ? Math.round(getCesantiasBase(inc, monthKey) * cesDays / 360) : 0;
+            const cesInterestEstimate = Math.round(cesantias * 0.12 * cesDays / 360);
+            const cesInterest = month === 1 ? cesInterestEstimate : 0;
+            const cesPaid = inc.cesReceived ? Math.max(0, Number(inc.cesAmount) || 0) : 0;
+            const gross = salary + transport + extras + prima + cesInterest + cesPaid;
             const net = Math.max(0, gross - totalDeductions);
-            return { salary, transport, extras, healthDed, pensionDed, totalDeductions, gross, net };
+            return { cesOn, cesantias, cesInterestEstimate, cesInterest, cesPaid, prima, primaEstimate, primaOn, primaDays, month, vacationDays, vacationAdvance, transportLost, salary, transport, hasTransport, extras, healthDed, pensionDed, fspRate, fspDed, totalDeductions, gross, net };
+        }
+
+        // Pagos del mes distintos al sueldo
+        function getExtraPayments(calc) {
+            return [
+                ['prima', calc.prima],
+                ['intereses de cesantías', calc.cesInterest],
+                ['cesantías', calc.cesPaid]
+            ].filter(([, value]) => value)
+                .map(([name, value]) => `${name} ${formatCOP(value)}`)
+                .join(', ');
+        }
+
+        function renderCesantias(calc) {
+            const year = Number(String(appState.currentMonth).slice(0, 4));
+            const isJanuary = calc.month === 1;
+            document.getElementById('ces-days-label').textContent = `Días trabajados en ${isJanuary ? year - 1 : year}`;
+            document.getElementById('ces-status').textContent = isJanuary
+                ? `Cesantías ${year - 1}: se consignan a tu fondo hasta el 14 de febrero`
+                : `Cesantías acumuladas en ${year} (estimado)`;
+            document.getElementById('ces-value').textContent = formatCOP(isJanuary ? calc.cesantias : calc.cesantias * calc.month / 12);
+            document.getElementById('ces-interest-status').textContent = isJanuary
+                ? 'Intereses que se pagan este mes'
+                : `Intereses que recibirías en enero ${year + 1}`;
+            document.getElementById('ces-interest-value').textContent = `${isJanuary ? '+' : ''}${formatCOP(calc.cesInterestEstimate)}`;
+            document.getElementById('inp-ces-days').disabled = !calc.cesOn;
+            document.getElementById('inp-ces-amount').disabled = !document.getElementById('chk-ces-received').checked;
+        }
+
+        function renderBenefits(calc) {
+            renderCesantias(calc);
+            const semesterStart = calc.month <= 6 ? 1 : 7;
+            const payMonth = calc.month <= 6 ? 'junio' : 'diciembre';
+            const isPayMonth = calc.month === 6 || calc.month === 12;
+            // Acumulado aproximado al cierre del mes seleccionado
+            const monthsElapsed = calc.month - semesterStart + 1;
+            const accrued = Math.round(calc.primaEstimate * monthsElapsed / 6);
+            document.getElementById('prima-status').textContent = !calc.primaOn
+                ? 'No se incluye prima.'
+                : isPayMonth ? 'Se paga este mes' : `Acumulado estimado (se paga en ${payMonth})`;
+            document.getElementById('prima-value').textContent = isPayMonth ? `+${formatCOP(calc.prima)}` : formatCOP(accrued);
+            document.getElementById('inp-prima-days').disabled = !calc.primaOn;
+            document.getElementById('inp-vacation-days').disabled = !document.getElementById('chk-vacation').checked;
+            document.getElementById('vacation-advance').textContent = formatCOP(calc.vacationAdvance);
+            const note = document.getElementById('vacation-note');
+            note.textContent = calc.transportLost
+                ? `Auxilio de transporte que no se paga: -${formatCOP(calc.transportLost)}`
+                : '';
+            note.className = 'text-xs mt-1 text-rose-600';
+            const line = document.getElementById('summary-prima-line');
+            const payments = getExtraPayments(calc);
+            line.textContent = `Incluye ${payments} (sin descuentos)`;
+            line.classList.toggle('hidden', !payments);
         }
 
         function calculateIncome(shouldSave = true) {
             const data = getCurrentMonthData();
             data.income.salary = Math.max(0, Number(document.getElementById('inp-salary')?.value) || 0);
-            data.income.transport = Math.max(0, Number(document.getElementById('inp-transport')?.value) || 0);
+            // Si el campo está bloqueado, se conserva el valor guardado
+            const transportInput = document.getElementById('inp-transport');
+            if (!transportInput.disabled) {
+                data.income.transport = Math.max(0, Number(transportInput.value) || 0);
+            }
             data.income.payday = Math.min(31, Math.max(1, Number(document.getElementById('inp-payday')?.value) || 20));
             data.income.health = Boolean(document.getElementById('chk-health')?.checked);
             data.income.pension = Boolean(document.getElementById('chk-pension')?.checked);
+            data.income.cesEnabled = document.getElementById('chk-ces').checked;
+            data.income.cesDays = Math.min(360, Math.max(0, Number(document.getElementById('inp-ces-days').value) || 0));
+            data.income.cesReceived = document.getElementById('chk-ces-received').checked;
+            data.income.cesAmount = Math.max(0, Number(document.getElementById('inp-ces-amount').value) || 0);
+            data.income.primaEnabled = document.getElementById('chk-prima').checked;
+            data.income.primaDays = Math.min(180, Math.max(0, Number(document.getElementById('inp-prima-days').value) || 0));
+            data.income.vacationOn = document.getElementById('chk-vacation').checked;
+            data.income.vacationDays = Math.min(30, Math.max(0, Number(document.getElementById('inp-vacation-days').value) || 0));
 
             const calc = computeNetIncomeObject(data.income);
+
+            // Cuando no aplica: muestra 0 y bloquea el campo
+            if (!calc.hasTransport) {
+                transportInput.value = 0;
+                transportInput.disabled = true;
+            } else if (transportInput.disabled) {
+                transportInput.disabled = false;
+                transportInput.value = data.income.transport;
+            }
+            document.getElementById('transport-hint').textContent = calc.hasTransport
+                ? (calc.transportLost
+                    ? `Este mes se pagan ${formatCOP(calc.transport)}: se descuentan los días de vacaciones.`
+                    : 'El auxilio de transporte no tiene descuentos de salud ni pensión.')
+                : 'No aplica: tu salario supera 2 salarios mínimos, así que no se suma.';
+            const pensionText = calc.fspRate ? `4% + ${calc.fspRate.toLocaleString('es-CO')}% solidaridad` : '4%';
+            document.getElementById('pension-rate-label').textContent = pensionText;
+            document.getElementById('deductions-summary-label').textContent = `Salud (4%) + Pensión (${pensionText})`;
+
+            renderBenefits(calc);
 
             document.getElementById('fmt-salary').textContent = formatCOP(calc.salary);
             document.getElementById('fmt-transport').textContent = formatCOP(calc.transport);
@@ -1721,6 +1954,14 @@
             const emgPct = calc.net > 0 ? ((data.allocation.emergency / calc.net) * 100) : 0;
 
             document.getElementById('dash-net-income').textContent = formatCOP(calc.net);
+            const paidTotals = getPaymentTotals(data.expenses);
+            document.getElementById('dash-pending').textContent = !paidTotals.count
+                ? ''
+                : paidTotals.pending ? `Falta por pagar: ${formatCOP(paidTotals.pending)}` : 'Todo pagado este mes';
+            const primaBadge = document.getElementById('dash-prima-badge');
+            const payments = getExtraPayments(calc);
+            primaBadge.textContent = `Incluye ${payments}`;
+            primaBadge.classList.toggle('hidden', !payments);
             document.getElementById('dash-payday-sub').innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> Depósito día ${data.income.payday}`;
             document.getElementById('dash-total-expenses').textContent = formatCOP(totalExpenses);
             document.getElementById('dash-expense-ratio').textContent = `${expPct.toFixed(1)}% del ingreso neto`;
@@ -1983,7 +2224,31 @@
                     ? sorted.map(([c]) => (CATEGORY_COLORS[c] || CATEGORY_COLORS['Otros']).hex)
                     : ['#cbd5e1'];
 
+                // Pareto: porcentaje acumulado de mayor a menor
+                const total = values.reduce((sum, v) => sum + v, 0);
+                let running = 0;
+                const cumulative = values.map((v) => {
+                    running += v;
+                    return total ? Math.round((running / total) * 1000) / 10 : 0;
+                });
+                const reference = labels.map(() => 80);
+
+                const summary = document.getElementById('pareto-summary');
+                if (summary) {
+                    const count = cumulative.findIndex((pct) => pct >= 80) + 1;
+                    if (total && count) {
+                        const names = sorted.slice(0, count).map(([c]) => c);
+                        const list = names.length > 1
+                            ? `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`
+                            : names[0];
+                        summary.textContent = `${count === 1 ? '1 categoría concentra' : `${count} categorías concentran`} el ${Math.round(cumulative[count - 1])}% de tus gastos: ${list}.`;
+                    }
+                    summary.classList.toggle('hidden', !total);
+                }
+
                 if (expensesCatChart) {
+                    expensesCatChart.data.datasets[1].data = cumulative;
+                    expensesCatChart.data.datasets[2].data = reference;
                     expensesCatChart.data.labels = labels;
                     expensesCatChart.data.datasets[0].data = values;
                     expensesCatChart.data.datasets[0].backgroundColor = colors;
@@ -1995,18 +2260,63 @@
                             labels,
                             datasets: [{
                                 label: 'Monto (COP)',
+                                yAxisID: 'y',
                                 data: values,
                                 backgroundColor: colors,
-                                borderRadius: 8
+                                borderRadius: 8,
+                                order: 3
+                            }, {
+                                type: 'line',
+                                label: '% acumulado',
+                                data: cumulative,
+                                yAxisID: 'y1',
+                                borderColor: '#0f172a',
+                                backgroundColor: '#0f172a',
+                                borderWidth: 2,
+                                pointRadius: 4,
+                                order: 1
+                            }, {
+                                type: 'line',
+                                label: 'Referencia 80%',
+                                data: reference,
+                                yAxisID: 'y1',
+                                borderColor: '#94a3b8',
+                                backgroundColor: '#94a3b8',
+                                borderWidth: 1.5,
+                                borderDash: [6, 4],
+                                pointRadius: 0,
+                                order: 2
                             }]
                         },
                         options: {
                             responsive: true,
                             maintainAspectRatio: false,
                             plugins: {
-                                legend: { display: false }
+                                legend: {
+                                    position: 'bottom',
+                                    labels: {
+                                        boxWidth: 14,
+                                        boxHeight: 2,
+                                        font: { size: 11, family: 'Inter' },
+                                        filter: (item) => item.datasetIndex > 0
+                                    }
+                                },
+                                tooltip: {
+                                    callbacks: {
+                                        label: (ctx) => ctx.datasetIndex === 0
+                                            ? formatCOP(ctx.parsed.y)
+                                            : `${ctx.dataset.label}: ${ctx.parsed.y.toLocaleString('es-CO')}%`
+                                    }
+                                }
                             },
                             scales: {
+                                y1: {
+                                    position: 'right',
+                                    min: 0,
+                                    max: 100,
+                                    grid: { drawOnChartArea: false },
+                                    ticks: { font: { size: 10 }, callback: (val) => val + '%' }
+                                },
                                 y: {
                                     beginAtZero: true,
                                     ticks: {
@@ -2043,7 +2353,7 @@
 
             tbody.innerHTML = keys.map((mKey) => {
                 const mData = appState.months[mKey];
-                const calc = computeNetIncomeObject(mData.income);
+                const calc = computeNetIncomeObject(mData.income, mKey);
                 const expTotal = mData.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
                 const sav = Number(mData.allocation?.savings) || 0;
                 const lei = Number(mData.allocation?.leisure) || 0;
@@ -2328,6 +2638,7 @@
 
                 const existingIdx = appState.months[nextMonthKey].expenses.findIndex((e) => e.id === repId);
                 if (existingIdx !== -1) {
+                    replicatedItem.paid = Boolean(appState.months[nextMonthKey].expenses[existingIdx].paid);
                     appState.months[nextMonthKey].expenses[existingIdx] = replicatedItem;
                 } else {
                     appState.months[nextMonthKey].expenses.push(replicatedItem);
@@ -2567,6 +2878,32 @@
             showToast(`${copied.length} gastos recurrentes copiados a ${formatMonthLabel(currentKey)}`);
         }
 
+        function toggleExpensePaid(id) {
+            const item = getCurrentMonthData().expenses.find((e) => e.id === id);
+            if (!item) return;
+            item.paid = !item.paid;
+            renderExpenses();
+            updateDashboard();
+            saveState();
+        }
+
+        function getPaymentTotals(expenses) {
+            const sum = (list) => list.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+            const paidList = expenses.filter((e) => e.paid);
+            const total = sum(expenses);
+            const paid = sum(paidList);
+            return { total, paid, pending: total - paid, paidCount: paidList.length, count: expenses.length };
+        }
+
+        function renderPaidSummary(expenses) {
+            const t = getPaymentTotals(expenses);
+            document.getElementById('paid-total').textContent = formatCOP(t.paid);
+            document.getElementById('pending-total').textContent = formatCOP(t.pending);
+            document.getElementById('paid-bar').style.width = `${t.total ? (t.paid / t.total) * 100 : 0}%`;
+            document.getElementById('paid-count').textContent = `${t.paidCount} de ${t.count} egresos pagados este mes`;
+            document.getElementById('paid-summary').classList.toggle('hidden', t.count === 0);
+        }
+
         function renderExpenses() {
             const data = getCurrentMonthData();
             const container = document.getElementById('expenses-list-container');
@@ -2576,6 +2913,7 @@
             const totalAll = data.expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
             document.getElementById('expenses-count-badge').textContent = `${data.expenses.length} ${data.expenses.length === 1 ? 'ítem' : 'ítems'}`;
             document.getElementById('expenses-total-badge').textContent = `Total: ${formatCOP(totalAll)}`;
+            renderPaidSummary(data.expenses);
             document.getElementById('expenses-payday-hint').textContent = `Obligaciones sincronizadas para cubrir con tu pago del día ${data.income.payday} (${formatMonthLabel(appState.currentMonth)}).`;
 
             if (copyBtn) {
@@ -2647,11 +2985,19 @@
                     extraInfo = `<span class="ml-2 text-purple-700 font-medium">• Programado en: <strong>${escapeHTML(previewCustom)}${item.customMonths.length > 3 ? '...' : ''}</strong></span>`;
                 }
 
+                const paidClasses = item.paid
+                    ? 'border-emerald-200 bg-emerald-50'
+                    : 'border-slate-200 hover:border-slate-300 bg-slate-50/50';
+
                 return `
-                    <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl border border-slate-200 hover:border-slate-300 bg-slate-50/50 transition">
-                        <div class="space-y-1">
+                    <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl border ${paidClasses} transition">
+                        <button type="button" onclick="toggleExpensePaid('${item.id}')" aria-pressed="${Boolean(item.paid)}" title="${item.paid ? 'Marcar como pendiente' : 'Marcar como pagado'}" class="shrink-0 text-xl cursor-pointer ${item.paid ? 'text-emerald-600' : 'text-slate-300 hover:text-emerald-500'}">
+                            <i class="${item.paid ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle'}"></i>
+                        </button>
+                        <div class="space-y-1 flex-1 min-w-[180px]">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="text-sm font-bold text-slate-900">${escapeHTML(item.name)}</span>
+                                ${item.paid ? '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white">Pagado</span>' : ''}
                                 <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${colorObj.soft}">${escapeHTML(item.category)}</span>
                                 ${freqBadge}
                             </div>
@@ -2715,8 +3061,8 @@
                 doc.setFont('helvetica', 'normal');
                 doc.setFontSize(10);
                 const summaryLines = [
-                    `Ingreso Bruto Total: ${formatCOP(calc.gross)}  (Salario: ${formatCOP(calc.salary)} + Aux. Transporte: ${formatCOP(calc.transport)} + Extras: ${formatCOP(calc.extras)})`,
-                    `Deducciones de Ley: -${formatCOP(calc.totalDeductions)}  (Salud 4%: -${formatCOP(calc.healthDed)} | Pension 4%: -${formatCOP(calc.pensionDed)})`,
+                    `Ingreso Bruto Total: ${formatCOP(calc.gross)}  (Salario: ${formatCOP(calc.salary)} + Aux. Transporte: ${formatCOP(calc.transport)} + Extras: ${formatCOP(calc.extras)}${getExtraPayments(calc) ? ` + ${getExtraPayments(calc)}` : ''})`,
+                    `Deducciones de Ley: -${formatCOP(calc.totalDeductions)}  (Salud 4%: -${formatCOP(calc.healthDed)} | Pension ${calc.fspRate ? `4% + ${calc.fspRate}% FSP` : '4%'}: -${formatCOP(calc.pensionDed)})`,
                     `Ingreso Neto Real Disponible: ${formatCOP(calc.net)}`,
                     `Total Egresos Fijos: ${formatCOP(totalExpenses)}  |  Flujo Libre Disponible: ${formatCOP(freeCash)}`,
                     `Distribucion Flujo Libre -> Ahorro: ${formatCOP(data.allocation.savings)} | Ocio: ${formatCOP(data.allocation.leisure)} | Urgencias: ${formatCOP(data.allocation.emergency)}`
@@ -2992,7 +3338,7 @@
             const financialSnapshot = `
 Periodo analizado: ${monthLabel} (Colombia)
 Día de pago mensual: Día ${data.income.payday}
-Ingreso Bruto Total: ${formatCOP(calc.gross)}
+Ingreso Bruto Total: ${formatCOP(calc.gross)}${getExtraPayments(calc) ? ` (incluye ${getExtraPayments(calc)})` : ''}
 Deducciones de Ley (Salud/Pensión): ${formatCOP(calc.totalDeductions)}
 Ingreso Neto Real Disponible: ${formatCOP(calc.net)}
 Total Egresos Fijos: ${formatCOP(totalExpenses)}
@@ -3092,6 +3438,7 @@ ${expensesSummary}
         window.handleExpenseSubmit = handleExpenseSubmit;
         window.editExpense = editExpense;
         window.deleteExpense = deleteExpense;
+        window.toggleExpensePaid = toggleExpensePaid;
         window.resetExpenseForm = resetExpenseForm;
         window.filterExpenses = filterExpenses;
         window.copyExpensesFromPreviousMonth = copyExpensesFromPreviousMonth;
@@ -3114,6 +3461,7 @@ ${expensesSummary}
                     const parsedCache = JSON.parse(cached);
                     if (parsedCache && parsedCache.months && Object.keys(parsedCache.months).length > 0) {
                         appState = parsedCache;
+                        isFreshStart = false;
                     }
                 }
             } catch (e) {}
