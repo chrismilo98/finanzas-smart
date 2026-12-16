@@ -454,11 +454,11 @@
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
                     <div>
-                        <h2 class="text-lg font-bold text-slate-900">Ingresos y Deducciones de Ley (Colombia 2026)</h2>
-                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Configurado con el SMLMV 2026, auxilio de transporte y aportes obligatorios de seguridad social.</p>
+                        <h2 class="text-lg font-bold text-slate-900">Ingresos y Deducciones de Ley (Colombia <span class="smlmv-year">2026</span>)</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Configurado con el SMLMV <span class="smlmv-year">2026</span>, auxilio de transporte y aportes obligatorios de seguridad social.</p>
                     </div>
-                    <button type="button" onclick="resetIncomeTo2026()" class="text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl transition cursor-pointer">
-                        <i class="fa-solid fa-rotate-left mr-1"></i> Restaurar SMLMV 2026
+                    <button type="button" onclick="resetIncomeToSmlmv()" class="text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl transition cursor-pointer">
+                        <i class="fa-solid fa-rotate-left mr-1"></i> Restaurar SMLMV <span class="smlmv-year">2026</span>
                     </button>
                 </div>
 
@@ -467,7 +467,7 @@
                     <div class="space-y-4">
                         <div>
                             <div class="flex justify-between items-center mb-1.5">
-                                <label for="inp-salary" class="text-xs font-bold text-slate-700 uppercase">Salario Básico Mensual (SMLMV 2026)</label>
+                                <label for="inp-salary" class="text-xs font-bold text-slate-700 uppercase">Salario Básico Mensual (SMLMV <span class="smlmv-year">2026</span>)</label>
                                 <span id="fmt-salary" class="text-xs font-bold text-emerald-700">$1.750.905</span>
                             </div>
                             <div class="relative">
@@ -478,7 +478,7 @@
 
                         <div>
                             <div class="flex justify-between items-center mb-1.5">
-                                <label for="inp-transport" class="text-xs font-bold text-slate-700 uppercase">Auxilio de Transporte 2026</label>
+                                <label for="inp-transport" class="text-xs font-bold text-slate-700 uppercase">Auxilio de Transporte <span class="smlmv-year">2026</span></label>
                                 <span id="fmt-transport" class="text-xs font-bold text-emerald-700">$249.095</span>
                             </div>
                             <div class="relative">
@@ -1014,11 +1014,52 @@
             'Otros': { bg: 'bg-slate-500', soft: 'bg-slate-100 text-slate-700 border-slate-200', hex: '#64748b' }
         };
 
+        // SALARIO MÍNIMO Y AUXILIO DE TRANSPORTE POR AÑO
+        // Cada diciembre solo hay que agregar aquí una línea con el año nuevo.
+        const SMLMV_BY_YEAR = {
+            2026: { salary: 1750905, transport: 249095 },
+            2027: { salary: 1927746, transport: 294254 }
+        };
+
+        // Devuelve los valores del año del mes indicado (o los del último año disponible)
+        function getSmlmv(monthKey) {
+            const year = parseInt(String(monthKey || DEFAULT_MONTH).slice(0, 4), 10);
+            const years = Object.keys(SMLMV_BY_YEAR).map(Number).sort((a, b) => a - b);
+            const match = years.filter((y) => y <= year).pop() || years[0];
+            return { year: match, ...SMLMV_BY_YEAR[match] };
+        }
+
+        // Actualiza meses ya guardados que quedaron con el mínimo de un año anterior.
+        // Los salarios escritos a mano (distintos al mínimo) no se tocan.
+        function upgradeOutdatedSmlmv() {
+            Object.entries(appState.months).forEach(([monthKey, month]) => {
+                const inc = month && month.income;
+                if (!inc) return;
+                const current = getSmlmv(monthKey);
+                const isOld = Object.entries(SMLMV_BY_YEAR).some(([y, v]) =>
+                    Number(y) < current.year &&
+                    Number(inc.salary) === v.salary &&
+                    Number(inc.transport) === v.transport);
+                if (isOld) {
+                    inc.salary = current.salary;
+                    inc.transport = current.transport;
+                }
+            });
+        }
+
+        function updateSmlmvLabels() {
+            const { year } = getSmlmv(appState.currentMonth);
+            document.querySelectorAll('.smlmv-year').forEach((el) => {
+                el.textContent = year;
+            });
+        }
+
         function createDefaultMonthData(monthKey = DEFAULT_MONTH, emptyExpenses = false) {
+            const smlmv = getSmlmv(monthKey);
             return {
                 income: {
-                    salary: 1750905,
-                    transport: 249095,
+                    salary: smlmv.salary,
+                    transport: smlmv.transport,
                     extras: 0,
                     payday: 20,
                     health: true,
@@ -1541,6 +1582,8 @@
         }
 
         function syncInputsFromCurrentMonth() {
+            upgradeOutdatedSmlmv();
+            updateSmlmvLabels();
             const data = getCurrentMonthData();
             const picker = document.getElementById('active-month-picker');
             if (picker) picker.value = appState.currentMonth;
@@ -1627,11 +1670,12 @@
             showToast(`Ingreso extra de ${formatCOP(val)} guardado y sumado al depósito neto`);
         }
 
-        function resetIncomeTo2026() {
+        function resetIncomeToSmlmv() {
             const data = getCurrentMonthData();
+            const smlmv = getSmlmv(appState.currentMonth);
             data.income = {
-                salary: 1750905,
-                transport: 249095,
+                salary: smlmv.salary,
+                transport: smlmv.transport,
                 extras: 0,
                 payday: 20,
                 health: true,
@@ -1639,7 +1683,7 @@
             };
             syncInputsFromCurrentMonth();
             saveState();
-            showToast('Ingresos restaurados al SMLMV Colombia 2026');
+            showToast(`Ingresos restaurados al SMLMV Colombia ${smlmv.year}`);
         }
 
         // =========================================================
@@ -2740,7 +2784,7 @@
             const modal = document.getElementById('confirm-modal');
             const confirmBtn = document.getElementById('modal-confirm-btn');
             document.getElementById('modal-title').textContent = 'Reiniciar mes actual';
-            document.getElementById('modal-message').textContent = `¿Deseas restaurar los valores iniciales de Colombia 2026 para ${formatMonthLabel(appState.currentMonth)}?`;
+            document.getElementById('modal-message').textContent = `¿Deseas restaurar los valores iniciales de Colombia ${getSmlmv(appState.currentMonth).year} para ${formatMonthLabel(appState.currentMonth)}?`;
 
             confirmBtn.onclick = () => {
                 appState.months[appState.currentMonth] = createDefaultMonthData(appState.currentMonth, false);
@@ -2748,7 +2792,7 @@
                 syncInputsFromCurrentMonth();
                 saveState();
                 closeConfirmModal();
-                showToast('Mes restaurado a valores base 2026');
+                showToast(`Mes restaurado a valores base ${getSmlmv(appState.currentMonth).year}`);
             };
 
             modal.classList.remove('hidden');
@@ -2946,7 +2990,7 @@
                 : '- Sin egresos registrados';
 
             const financialSnapshot = `
-Periodo analizado: ${monthLabel} (Colombia 2026)
+Periodo analizado: ${monthLabel} (Colombia)
 Día de pago mensual: Día ${data.income.payday}
 Ingreso Bruto Total: ${formatCOP(calc.gross)}
 Deducciones de Ley (Salud/Pensión): ${formatCOP(calc.totalDeductions)}
@@ -2962,10 +3006,10 @@ ${expensesSummary}
             `.trim();
 
             const userPrompt = mode === 'full'
-                ? `Analiza mi presupuesto mensual de Colombia 2026 y dame un plan financiero práctico dividido en: 1) Diagnóstico de salud financiera (porcentajes), 2) Plan de acción para el día ${data.income.payday} de pago, 3) Recomendaciones para optimizar gastos y hacer crecer mi ahorro en Colombia. Sé claro, concreto y usa viñetas.\n\nDatos:\n${financialSnapshot}`
-                : `Responde de forma clara, práctica y adaptada al contexto financiero de Colombia 2026 a esta consulta: "${customQuestion}"\n\nBasándote en estos datos de mi presupuesto:\n${financialSnapshot}`;
+                ? `Analiza mi presupuesto mensual de Colombia y dame un plan financiero práctico dividido en: 1) Diagnóstico de salud financiera (porcentajes), 2) Plan de acción para el día ${data.income.payday} de pago, 3) Recomendaciones para optimizar gastos y hacer crecer mi ahorro en Colombia. Sé claro, concreto y usa viñetas.\n\nDatos:\n${financialSnapshot}`
+                : `Responde de forma clara, práctica y adaptada al contexto financiero de Colombia a esta consulta: "${customQuestion}"\n\nBasándote en estos datos de mi presupuesto:\n${financialSnapshot}`;
 
-            const systemPrompt = 'Actúa como un asesor financiero certificado experto en finanzas personales en Colombia (2026). Usa lenguaje cercano, directo, práctico y en pesos colombianos (COP). No pidas ni menciones datos personales.';
+            const systemPrompt = 'Actúa como un asesor financiero certificado experto en finanzas personales en Colombia. Usa lenguaje cercano, directo, práctico y en pesos colombianos (COP). No pidas ni menciones datos personales.';
 
             if (fullBtn) {
                 fullBtn.disabled = true;
@@ -3037,7 +3081,7 @@ ${expensesSummary}
         window.calculateIncome = calculateIncome;
         window.previewExtraIncome = previewExtraIncome;
         window.saveExtraIncome = saveExtraIncome;
-        window.resetIncomeTo2026 = resetIncomeTo2026;
+        window.resetIncomeToSmlmv = resetIncomeToSmlmv;
         window.handleSliderInput = handleSliderInput;
         window.resetSlidersToDefault = resetSlidersToDefault;
         window.toggleAutoDistributePrompt = toggleAutoDistributePrompt;
