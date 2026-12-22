@@ -824,7 +824,7 @@
                     </div>
                     <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3.5 py-2 rounded-xl transition shrink-0">
                         <i class="fa-solid fa-up-right-from-square"></i>
-                        <span>Obtener API Key gratis (AIza...)</span>
+                        <span>Obtener API Key gratis (AQ. o AIza...)</span>
                     </a>
                 </div>
 
@@ -833,7 +833,7 @@
                         <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
                             <i class="fa-solid fa-key text-xs"></i>
                         </span>
-                        <input type="password" id="gemini-api-key-input" autocomplete="off" spellcheck="false" placeholder="Pega aquí tu API Key de Google AI Studio (empieza por AIza...)" class="w-full pl-9 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm font-mono text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        <input type="password" id="gemini-api-key-input" autocomplete="off" spellcheck="false" placeholder="Pega aquí tu API Key de Google AI Studio (empieza por AQ. o AIza...)" class="w-full pl-9 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm font-mono text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
                         <button type="button" onclick="toggleApiKeyVisibility()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-700 cursor-pointer" title="Mostrar u ocultar clave">
                             <i id="ai-key-eye-icon" class="fa-solid fa-eye text-xs"></i>
                         </button>
@@ -3154,10 +3154,15 @@
         // =========================================================
         // ASESOR DE IA SEGURO (GEMINI API CON CLAVE LOCAL PRIVADA)
         // =========================================================
+        // Google cambió el formato: las claves nuevas empiezan por "AQ." y las antiguas por "AIza"
+        function isGeminiKeyFormat(key) {
+            return (key.startsWith('AIza') || key.startsWith('AQ.')) && key.length >= 30;
+        }
+
         function getSavedGeminiKey() {
             try {
                 const k = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
-                return k.startsWith('AIza') ? k : '';
+                return isGeminiKeyFormat(k) ? k : '';
             } catch (e) {
                 return '';
             }
@@ -3189,7 +3194,7 @@
                     dot.title = 'Configura tu API Key gratuita en Asesor de IA';
                 }
                 if (badge) {
-                    badge.textContent = 'Requiere API Key gratuita (AIza...) en GitHub Pages';
+                    badge.textContent = 'Requiere API Key gratuita (AQ. o AIza...) en GitHub Pages';
                     badge.className = 'text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full';
                 }
             } else {
@@ -3208,8 +3213,12 @@
                 showToast('Pega primero tu clave de Google AI Studio', 'info');
                 return;
             }
-            if (!cleaned.startsWith('AIza') || cleaned.length < 30) {
-                showToast('La clave válida de Google AI Studio empieza por "AIza..."', 'info');
+            if (!cleaned.startsWith('AIza') && !cleaned.startsWith('AQ.')) {
+                showToast('La clave de Google AI Studio empieza por "AQ." o "AIza"', 'info');
+                return;
+            }
+            if (cleaned.length < 30) {
+                showToast('La clave está incompleta. En AI Studio abre tu clave y usa "Copy key" para copiarla entera.', 'info');
                 return;
             }
             try {
@@ -3271,7 +3280,7 @@
         function explainGeminiError(status, message) {
             const msg = String(message || '');
             if (/API key not valid|API_KEY_INVALID|API key expired/i.test(msg)) {
-                return 'Google no reconoce esa clave. Créala de nuevo en aistudio.google.com/apikey y pégala completa. No sirve la clave de Firebase, aunque también empiece por AIza.';
+                return 'Google no reconoce esa clave. Créala de nuevo en aistudio.google.com/apikey y pégala completa. No sirve la clave de Firebase, aunque también empiece por AIza. Copia la clave completa con "Copy key".';
             }
             if (status === 403 || /PERMISSION_DENIED|not allowed|referer|blocked/i.test(msg)) {
                 return 'La clave no tiene permiso. Revisa que sea de Google AI Studio y que no tenga restricciones de sitio web que bloqueen esta página.';
@@ -3294,14 +3303,17 @@
             let lastStatus = 0;
 
             for (const model of GEMINI_MODELS) {
-                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKeyToUse)}`;
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
                 let tryNextModel = false;
 
                 for (let attempt = 0; attempt <= delays.length; attempt++) {
                     try {
                         const response = await fetch(apiUrl, {
                             method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
+                            headers: {
+                                'Content-Type': 'application/json',
+                                ...(apiKeyToUse ? { 'x-goog-api-key': apiKeyToUse } : {})
+                            },
                             body: JSON.stringify(payload)
                         });
 
@@ -3354,7 +3366,7 @@
                         <i class="fa-solid fa-key text-amber-400 text-2xl"></i>
                         <p class="text-sm font-bold text-amber-300">Configura tu API Key gratuita de Google AI Studio arriba</p>
                         <p class="text-xs text-slate-300 max-w-md mx-auto">
-                            Al abrir la app desde GitHub Pages necesitas pegar tu propia API Key (empieza por <strong>AIza...</strong>) en el recuadro blanco superior y presionar <strong>Guardar clave</strong>.
+                            Al abrir la app desde GitHub Pages necesitas pegar tu propia API Key (empieza por <strong>AQ.</strong> o <strong>AIza</strong>) en el recuadro blanco superior y presionar <strong>Guardar clave</strong>.
                         </p>
                     </div>
                 `;
@@ -3445,7 +3457,7 @@ ${expensesSummary}
                         <i class="fa-solid fa-triangle-exclamation text-rose-400 text-2xl"></i>
                         <p class="text-sm font-bold text-rose-300">No se pudo conectar con el Asesor de IA</p>
                         <p class="text-xs text-slate-300 max-w-md mx-auto">
-                            ${escapeHTML(res.error || 'Verifica tu conexión a internet o revisa que tu API Key (AIza...) de Google AI Studio sea válida.')}
+                            ${escapeHTML(res.error || 'Verifica tu conexión a internet o revisa que tu API Key (AQ. o AIza...) de Google AI Studio sea válida.')}
                         </p>
                         ${res.detail && res.detail !== res.error ? `<p class="text-[11px] text-slate-500 max-w-md mx-auto break-words">Detalle de Google: ${escapeHTML(res.detail)}</p>` : ''}
                     </div>
